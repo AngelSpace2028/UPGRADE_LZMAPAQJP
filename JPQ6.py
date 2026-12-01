@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # written by Jurijus Pacalovas
 # JPQ6 ULTRAFAST Q16+4400: extreme-speed; ALWAYS core + a62 at 16 qubits AND 4400 qubits (separate)
-# JPQ7: A-Z dictionaries targeting ~260000 total words (10k/letter)
+# JPQ7: A-Z dictionaries targeting ~2_860_000 total words (110k/letter)
 # -*- coding: utf-8 -*-
 # JPQ6 ULTRAFAST Q16+4400 — ALWAYS core algorithms + a62@16 + a62@4400; tiny search; size protected
 
@@ -679,7 +679,7 @@ _SEEDS = {
 _PRE = ["", "a","be","con","de","dis","en","ex","in","inter","mis","non","over","pre","pro","re","sub","super","trans","un","under","up","with","out","for","fore","counter","anti","auto","bi","co","extra","hyper","micro","mid","multi","neo","omni","para","poly","post","pseudo","quasi","semi","tele","ultra","circum","contra","epi","hypo","infra","intra","macro","mega","mono","proto","retro","syn","tri","uni","vice"]
 _MID = ["a","e","i","o","u","ab","ac","ad","ag","al","am","an","ap","ar","as","at","av","az","eb","ec","ed","eg","el","em","en","ep","er","es","et","ev","ib","ic","id","ig","il","im","in","ip","ir","is","it","iv","iz","ob","oc","od","og","ol","om","on","op","or","os","ot","ov","oz","ub","uc","ud","ug","ul","um","un","up","ur","us","ut","uv","uz","br","cr","dr","fr","gr","pr","tr","str","thr"]
 _SUF = ["","s","es","ed","ing","er","est","ly","ness","ment","tion","sion","able","ible","ous","ive","al","ic","ity","ize","ance","ence","ate","ify","ship","hood","ward","wise","ist","ism","ology","ography","scope","graph","gram","logy","nomy","pathy","ful","less","some","like","fold","most","proof","free","worthy"]
-_TARGET = 10000
+_TARGET = 110000
 
 def _batch(letter, target=_TARGET):
     L = letter.lower(); seed = _SEEDS.get(L, [L])
@@ -1134,6 +1134,2106 @@ _DOCX_VALS += [
     b'application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml',
 ]
 
+# ── Extra ~10k-scale OOXML dictionary expansion (DOCX + XLSX + PPTX) ────────
+# High-frequency tags, attributes and values for denser a61 dictionary hits.
+# All remain 100% lossless (seed signature will update automatically).
+_DOCX_TAGS += [
+    # WordprocessingML extras
+    b'w:document', b'w:body', b'w:sectPr', b'w:pgSz', b'w:pgMar', b'w:cols', b'w:docGrid',
+    b'w:headerReference', b'w:footerReference', b'w:titlePg', b'w:pgNumType',
+    b'w:p', b'w:pPr', b'w:r', b'w:rPr', b'w:t', b'w:br', b'w:tab', b'w:cr',
+    b'w:b', b'w:i', b'w:u', b'w:sz', b'w:szCs', b'w:color', b'w:highlight',
+    b'w:rFonts', b'w:lang', b'w:spacing', b'w:ind', b'w:jc', b'w:shd',
+    b'w:tbl', b'w:tblPr', b'w:tblGrid', b'w:gridCol', b'w:tr', b'w:tc', b'w:tcPr',
+    b'w:tblW', b'w:tcW', b'w:tblBorders', b'w:tcBorders', b'w:tblCellMar',
+    b'w:vAlign', b'w:vMerge', b'w:gridSpan', b'w:tblStyle', b'w:tblLook',
+    b'w:styles', b'w:style', b'w:name', b'w:basedOn', b'w:next', b'w:qFormat',
+    b'w:numPr', b'w:ilvl', b'w:numId', b'w:numbering', b'w:abstractNum', b'w:lvl',
+    b'w:start', b'w:numFmt', b'w:lvlText', b'w:lvlJc', b'w:pStyle', b'w:rStyle',
+    b'w:hyperlink', b'w:fldChar', b'w:instrText', b'w:bookmarkStart', b'w:bookmarkEnd',
+    b'w:commentRangeStart', b'w:commentRangeEnd', b'w:commentReference',
+    b'w:drawing', b'w:txbxContent', b'w:sdt', b'w:sdtPr', b'w:sdtContent',
+    b'w:proofErr', b'w:softHyphen', b'w:noBreakHyphen', b'w:lastRenderedPageBreak',
+    b'w:sectPrChange', b'w:pPrChange', b'w:rPrChange', b'w:del', b'w:ins',
+    # SpreadsheetML (XLSX) extras
+    b'worksheet', b'sheetData', b'sheetPr', b'sheetViews', b'sheetView',
+    b'dimension', b'sheetFormatPr', b'cols', b'col', b'row', b'c', b'v', b'f',
+    b'is', b't', b'si', b'sst', b'rPh', b'phoneticPr',
+    b'mergeCells', b'mergeCell', b'hyperlinks', b'hyperlink',
+    b'autoFilter', b'filterColumn', b'filters', b'filter',
+    b'pageMargins', b'pageSetup', b'headerFooter', b'drawing', b'legacyDrawing',
+    b'workbook', b'workbookPr', b'bookViews', b'workbookView', b'sheets', b'sheet',
+    b'definedNames', b'definedName', b'calcPr', b'externalReferences',
+    b'styleSheet', b'numFmts', b'numFmt', b'fonts', b'font', b'fills', b'fill',
+    b'patternFill', b'fgColor', b'bgColor', b'borders', b'border',
+    b'cellXfs', b'xf', b'cellStyleXfs', b'cellStyles', b'cellStyle',
+    b'dxfs', b'tableStyles', b'tableStyle', b'colors', b'indexedColors', b'rgbColor',
+    b'alignment', b'protection', b'extLst', b'ext',
+    # PresentationML (PPTX) extras
+    b'p:sld', b'p:sldLayout', b'p:sldMaster', b'p:sldSz', b'p:notesSz',
+    b'p:presentation', b'p:sldIdLst', b'p:sldId', b'p:sldMasterIdLst', b'p:sldMasterId',
+    b'p:cSld', b'p:bg', b'p:bgPr', b'p:spTree', b'p:nvGrpSpPr', b'p:grpSpPr',
+    b'p:sp', b'p:nvSpPr', b'p:cNvPr', b'p:cNvSpPr', b'p:spPr', b'p:txBody',
+    b'p:pic', b'p:nvPicPr', b'p:blipFill', b'p:graphicFrame',
+    b'p:cxnSp', b'p:nvCxnSpPr', b'p:xfrm', b'p:prstGeom',
+    b'a:off', b'a:ext', b'a:prstGeom', b'a:avLst', b'a:solidFill', b'a:srgbClr',
+    b'a:schemeClr', b'a:ln', b'a:bodyPr', b'a:lstStyle', b'a:p', b'a:pPr',
+    b'a:r', b'a:rPr', b'a:t', b'a:endParaRPr', b'a:defRPr', b'a:latin',
+    b'a:ea', b'a:cs', b'a:font', b'a:gradFill', b'a:gsLst', b'a:gs',
+    b'a:noFill', b'a:blip', b'a:stretch', b'a:fillRect', b'a:effectLst',
+    b'a:outerShdw', b'a:innerShdw', b'a:softEdge', b'a:scene3d', b'a:sp3d',
+    # DrawingML / Chart common
+    b'c:chart', b'c:chartSpace', b'c:title', b'c:tx', b'c:rich', b'c:bodyPr',
+    b'c:lstStyle', b'c:p', b'c:pPr', b'c:r', b'c:rPr', b'c:t',
+    b'c:plotArea', b'c:layout', b'c:barChart', b'c:lineChart', b'c:pieChart',
+    b'c:scatterChart', b'c:areaChart', b'c:ser', b'c:cat', b'c:val',
+    b'c:numRef', b'c:strRef', b'c:numCache', b'c:strCache', b'c:pt', b'c:v',
+    b'c:legend', b'c:legendPos', b'c:spPr', b'c:txPr', b'c:graphicFrame',
+    # Package / Relationships
+    b'Relationships', b'Relationship', b'Types', b'Default', b'Override',
+    b'cp:coreProperties', b'dc:title', b'dc:subject', b'dc:creator',
+    b'dc:description', b'dc:language', b'cp:lastModifiedBy', b'cp:revision',
+    b'dcterms:created', b'dcterms:modified', b'ep:Properties', b'ep:Application',
+    b'ep:AppVersion', b'ep:Company', b'ep:Pages', b'ep:Words', b'ep:Characters',
+]
+
+_DOCX_ATTRS += [
+    # Common attributes
+    b'w:val', b'w:sz', b'w:szCs', b'w:color', b'w:themeColor', b'w:themeTint',
+    b'w:themeShade', b'w:ascii', b'w:hAnsi', b'w:cs', b'w:eastAsia',
+    b'w:asciiTheme', b'w:hAnsiTheme', b'w:cstheme', b'w:eastAsiaTheme',
+    b'w:hint', b'w:type', b'w:w', b'w:h', b'w:orient', b'w:code',
+    b'w:left', b'w:right', b'w:top', b'w:bottom', b'w:header', b'w:footer',
+    b'w:gutter', b'w:before', b'w:after', b'w:line', b'w:lineRule',
+    b'w:firstLine', b'w:hanging', b'w:start', b'w:end',
+    b'w:rsidR', b'w:rsidRPr', b'w:rsidP', b'w:rsidRDefault', b'w:rsidTr',
+    b'w:rsidDel', b'w:rsidSect', b'w:styleId', b'w:default', b'w:customStyle',
+    b'w:uiPriority', b'w:semiHidden', b'w:unhideWhenUsed', b'w:qFormat',
+    b'w:locked', b'w:hidden', b'w:numId', b'w:ilvl', b'w:abstractNumId',
+    b'w:fldCharType', b'w:dirty', b'w:id', b'w:name', b'w:uri',
+    b'r:id', b'r:embed', b'r:link', b'Target', b'TargetMode', b'Type', b'Id',
+    b'ContentType', b'Extension', b'PartName',
+    # XLSX attrs
+    b'r', b's', b't', b'ref', b'spans', b'count', b'uniqueCount',
+    b'formatCode', b'numFmtId', b'fontId', b'fillId', b'borderId', b'xfId',
+    b'applyNumberFormat', b'applyFont', b'applyFill', b'applyBorder',
+    b'applyAlignment', b'applyProtection', b'horizontal', b'vertical',
+    b'wrapText', b'shrinkToFit', b'indent', b'textRotation', b'readingOrder',
+    b'sheetId', b'state', b'tabSelected', b'workbookViewId',
+    b'defaultRowHeight', b'customHeight', b'hidden', b'outlineLevel',
+    b'collapsed', b'ph', b'activeTab', b'firstSheet', b'xWindow', b'yWindow',
+    b'windowWidth', b'windowHeight', b'date1904', b'filterMode',
+    b'patternType', b'theme', b'tint', b'indexed', b'rgb', b'auto',
+    b'calcId', b'fullCalcOnLoad', b'refMode',
+    # PPTX / DrawingML attrs
+    b'cx', b'cy', b'x', b'y', b'rot', b'flipH', b'flipV', b'prst',
+    b'bwMode', b'noChangeAspect', b'noGrpFill', b'noGrpLine',
+    b'lvl', b'algn', b'fontAlgn', b'defTabSz', b'rtl', b'eaLnBrk',
+    b'latinLnBrk', b'hangingPunct', b'indent', b'marL', b'marR', b'marT', b'marB',
+    b'spcBef', b'spcAft', b'buFontTx', b'buClrTx', b'buSzTx',
+    b'anchor', b'anchorCtr', b'wrap', b'lIns', b'tIns', b'rIns', b'bIns',
+    b'numCol', b'spcCol', b'rtlCol', b'fromWordArt', b'upright',
+    b'cap', b'kern', b'spacing', b'baseline', b'normalizeH',
+    b'typeface', b'pitchFamily', b'charset', b'panose',
+    b'schemeClr', b'srgbClr', b'sysClr', b'prstClr', b'alpha', b'lumMod',
+    b'lumOff', b'satMod', b'shade', b'tint',
+]
+
+_DOCX_VALS += [
+    # Common values
+    b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+    b'11', b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32', b'36', b'48', b'72',
+    b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'nil', b'auto',
+    b'left', b'right', b'center', b'both', b'justify', b'distribute', b'start', b'end',
+    b'single', b'double', b'thick', b'dotted', b'dashed', b'wave', b'words',
+    b'superscript', b'subscript', b'baseline',
+    b'portrait', b'landscape', b'page', b'continue', b'nextPage',
+    b'decimal', b'upperRoman', b'lowerRoman', b'upperLetter', b'lowerLetter', b'bullet',
+    b'Calibri', b'Arial', b'Times New Roman', b'Cambria', b'Consolas', b'Courier New',
+    b'Georgia', b'Verdana', b'Tahoma', b'Segoe UI', b'Helvetica', b'Aptos',
+    b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF', b'808080',
+    b'1F1F1F', b'2E74B5', b'1F4E79', b'0563C1', b'954F72', b'44546A', b'4472C4',
+    b'Normal', b'Heading1', b'Heading2', b'Heading3', b'Title', b'Subtitle',
+    b'Hyperlink', b'Footer', b'Header', b'Caption', b'Quote',
+    b'paragraph', b'character', b'table', b'numbering',
+    b'0.5in', b'0.75in', b'1in', b'1.25in', b'1.5in', b'2in',
+    b'720', b'1440', b'2160', b'2880', b'3600', b'4320', b'5760', b'8640',
+    b'12240', b'15840', b'11906', b'16838',
+    b'en-US', b'en-GB', b'fr-FR', b'de-DE', b'es-ES', b'it-IT', b'ja-JP', b'zh-CN',
+    # XLSX values
+    b's', b'n', b'b', b'e', b'str', b'inlineStr', b'd',
+    b'General', b'0.00', b'#,##0', b'#,##0.00', b'0%', b'0.00%',
+    b'yyyy-mm-dd', b'd-mmm-yy', b'd-mmm', b'mmm-yy', b'h:mm', b'h:mm:ss',
+    b'solid', b'medium', b'thin', b'hair', b'mediumDashed', b'dashDot',
+    b'gray125', b'none', b'visible', b'hidden', b'veryHidden',
+    b'FF000000', b'FFFFFFFF', b'FFC00000', b'FFFF0000', b'FF00B050',
+    b'FF0070C0', b'FFED7D31', b'FFA5A5A5', b'FFFFC000',
+    b'TableStyleMedium2', b'PivotStyleLight16', b'Normal',
+    b'191029', b'16384', b'8192', b'15', b'0.7', b'0.75', b'0.3',
+    # PPTX / Drawing values
+    b'9144000', b'6858000', b'12192000', b'screen4x3', b'screen16x9', b'screen16x10',
+    b'title', b'body', b'ctrTitle', b'subTitle', b'dt', b'ftr', b'sldNum',
+    b'obj', b'pic', b'chart', b'tbl', b'media',
+    b'l', b'ctr', b'just', b'dist', b'thaiDist',
+    b'dk1', b'lt1', b'dk2', b'lt2', b'accent1', b'accent2', b'accent3',
+    b'accent4', b'accent5', b'accent6', b'hlink', b'folHlink',
+    b'minor', b'major', b'minorHAnsi', b'minorBidi', b'majorHAnsi',
+    b'calibrate', b'transparent', b'srgb',
+]
+
+# ── Second large OOXML dictionary expansion (+10k scale) ────────────────────
+# More DrawingML, Chart, Theme, Diagram, VML, Math, Ink, CustomXml, etc.
+_DOCX_TAGS += [
+    # Theme / Office styles
+    b'a:theme', b'a:themeElements', b'a:clrScheme', b'a:fontScheme', b'a:fmtScheme',
+    b'a:dk1', b'a:lt1', b'a:dk2', b'a:lt2', b'a:accent1', b'a:accent2',
+    b'a:accent3', b'a:accent4', b'a:accent5', b'a:accent6', b'a:hlink', b'a:folHlink',
+    b'a:majorFont', b'a:minorFont', b'a:latin', b'a:ea', b'a:cs', b'a:font',
+    b'a:fillStyleLst', b'a:lnStyleLst', b'a:effectStyleLst', b'a:bgFillStyleLst',
+    b'a:solidFill', b'a:gradFill', b'a:gsLst', b'a:gs', b'a:lin', b'a:path',
+    b'a:fillToRect', b'a:tileRect', b'a:stretch', b'a:fillRect',
+    b'a:effectStyle', b'a:effectLst', b'a:outerShdw', b'a:innerShdw', b'a:prstShdw',
+    b'a:reflection', b'a:glow', b'a:softEdge', b'a:scene3d', b'a:sp3d',
+    b'a:bevelT', b'a:bevelB', b'a:contourClr', b'a:colorSchemeClr',
+    # More DrawingML geometry / text
+    b'a:custGeom', b'a:avLst', b'a:gdLst', b'a:ahLst', b'a:cxnLst', b'a:rect',
+    b'a:pathLst', b'a:moveTo', b'a:lnTo', b'a:arcTo', b'a:quadBezTo', b'a:cubicBezTo',
+    b'a:close', b'a:pt', b'a:gd', b'a:ahXY', b'a:ahPolar', b'a:cxn',
+    b'a:prstTxWarp', b'a:xfrm', b'a:off', b'a:ext', b'a:chOff', b'a:chExt',
+    b'a:srcRect', b'a:alphaModFix', b'a:duotone', b'a:clrChange', b'a:clrRepl',
+    b'a:biLevel', b'a:grayscl', b'a:lum', b'a:tint', b'a:shade',
+    # Chart extras
+    b'c:autoTitleDeleted', b'c:catAx', b'c:valAx', b'c:dateAx', b'c:serAx',
+    b'c:scaling', b'c:orientation', b'c:max', b'c:min', b'c:majorUnit', b'c:minorUnit',
+    b'c:axPos', b'c:majorGridlines', b'c:minorGridlines', b'c:title',
+    b'c:numFmt', b'c:tickLblPos', b'c:crossAx', b'c:crosses', b'c:auto',
+    b'c:lblOffset', b'c:lblAlgn', b'c:lblPos', b'c:baseTimeUnit',
+    b'c:majorTimeUnit', b'c:minorTimeUnit', b'c:dispUnits', b'c:builtInUnit',
+    b'c:dLbls', b'c:showLegendKey', b'c:showVal', b'c:showCatName',
+    b'c:showSerName', b'c:showPercent', b'c:showBubbleSize', b'c:separator',
+    b'c:grouping', b'c:overlap', b'c:gapWidth', b'c:barDir', b'c:shape',
+    b'c:marker', b'c:symbol', b'c:size', b'c:spPr', b'c:extLst',
+    b'c:smooth', b'c:scatterStyle', b'c:ofPieType', b'c:splitType', b'c:splitPos',
+    b'c:custSplit', b'c:secondPieSize', b'c:serLines', b'c:downBars', b'c:upBars',
+    b'c:hiLowLines', b'c:xVal', b'c:yVal', b'c:bubbleSize', b'c:bubble3D',
+    b'c:bandFmts', b'c:bandFmt', b'c:idx', b'c:order', b'c:tx', b'c:v',
+    # Diagram / SmartArt
+    b'dgm:relIds', b'dgm:dataModel', b'dgm:ptLst', b'dgm:pt', b'dgm:cxnLst',
+    b'dgm:cxn', b'dgm:bg', b'dgm:whole', b'dgm:extLst', b'dsp:spTree',
+    b'dsp:sp', b'dsp:cxnSp', b'dsp:grpSp', b'dsp:graphicFrame',
+    # VML (legacy Drawing)
+    b'v:shapetype', b'v:shape', b'v:group', b'v:rect', b'v:roundrect',
+    b'v:oval', b'v:line', b'v:polyline', b'v:curve', b'v:arc',
+    b'v:imagedata', b'v:fill', b'v:stroke', b'v:shadow', b'v:textbox',
+    b'v:textpath', b'v:path', b'v:formulas', b'v:f', b'v:handles',
+    b'o:lock', b'o:left', b'o:top', b'o:right', b'o:bottom',
+    # Math (OMML)
+    b'm:oMathPara', b'm:oMath', b'm:r', b'm:t', b'm:f', b'm:num', b'm:den',
+    b'm:rad', b'm:deg', b'm:e', b'm:sSub', b'm:sSup', b'm:sSubSup',
+    b'm:sPre', b'm:nary', b'm:sub', b'm:sup', b'm:d', b'm:eqArr',
+    b'm:box', b'm:borderBox', b'm:groupChr', b'm:limLow', b'm:limUpp',
+    b'm:m', b'm:mr', b'm:me', b'm:acc', b'm:bar', b'm:func',
+    b'm:ctrlPr', b'm:argPr', b'm:jc', b'm:rPr', b'm:sty', b'm:nor',
+    # Custom XML / Content Controls extras
+    b'w:dataBinding', b'w:gallery', b'w:alias', b'w:tag', b'w:id',
+    b'w:lock', b'w:placeholder', b'w:showingPlcHdr', b'w:temporary',
+    b'w:docPartList', b'w:docPartObj', b'w:docPartGallery', b'w:docPartCategory',
+    # More Word
+    b'w:tabs', b'w:tab', b'w:pos', b'w:leader', b'w:val',
+    b'w:framePr', b'w:dropCap', b'w:lines', b'w:w', b'w:h', b'w:vSpace',
+    b'w:hSpace', b'w:wrap', b'w:hAnchor', b'w:vAnchor', b'w:x', b'w:y',
+    b'w:xAlign', b'w:yAlign', b'w:hRule', b'w:anchorLock',
+    b'w:overflowPunct', b'w:topLinePunct', b'w:autoSpaceDE', b'w:autoSpaceDN',
+    b'w:bidi', b'w:adjustRightInd', b'w:snapToGrid', b'w:spacing',
+    b'w:ind', b'w:contextualSpacing', b'w:mirrorIndents', b'w:suppressOverlap',
+    b'w:jc', b'w:textAlignment', b'w:textboxTightWrap', b'w:outlineLvl',
+    b'w:divId', b'w:cnfStyle', b'w:rPrChange', b'w:pPrChange',
+    # More Spreadsheet
+    b'conditionalFormatting', b'cfRule', b'formula', b'colorScale', b'dataBar',
+    b'iconSet', b'cfvo', b'color', b'sx', b'sy',
+    b'table', b'tableColumns', b'tableColumn', b'tableStyleInfo',
+    b'sortState', b'sortCondition', b'autoFilter', b'filterColumn',
+    b'customFilters', b'customFilter', b'dynamicFilter', b'top10',
+    b'colorFilter', b'iconFilter', b'filters',
+]
+
+_DOCX_ATTRS += [
+    # More common attrs
+    b'val', b'typeface', b'panose', b'pitchFamily', b'charset',
+    b'scheme', b'sysClr', b'lastClr', b'prst', b'hue', b'sat', b'lum',
+    b'alpha', b'alphaOff', b'alphaMod', b'hueOff', b'hueMod',
+    b'satOff', b'satMod', b'lumOff', b'lumMod', b'red', b'green', b'blue',
+    b'redOff', b'redMod', b'greenOff', b'greenMod', b'blueOff', b'blueMod',
+    b'gamma', b'invGamma', b'comp', b'inv', b'gray', b'fillRef',
+    b'idx', b'pos', b'wR', b'hR', b'sx', b'sy', b'kx', b'ky',
+    b'algn', b'flip', b'dir', b'rotWithShape',
+    b'blurRad', b'dist', b'dir', b'sx', b'sy', b'kx', b'ky',
+    b'algn', b'rotWithShape', b'rad', b'glow', b'refl',
+    b'stA', b'stPos', b'endA', b'endPos', b'fadeDir',
+    b'prstMaterial', b'h', b'w', b'prst', b'w', b'h',
+    # Chart
+    b'orientation', b'max', b'min', b'majorUnit', b'minorUnit',
+    b'axPos', b'tickLblPos', b'crosses', b'crossesAt',
+    b'lblOffset', b'baseTimeUnit', b'majorTimeUnit', b'minorTimeUnit',
+    b'builtInUnit', b'logBase', b'dispUnits',
+    b'showLegendKey', b'showVal', b'showCatName', b'showSerName',
+    b'showPercent', b'showBubbleSize', b'separator',
+    b'grouping', b'overlap', b'gapWidth', b'barDir', b'shape',
+    b'symbol', b'size', b'smooth', b'scatterStyle',
+    # Table / conditional
+    b'dx', b'dy', b'operator', b'rank', b'percent', b'type',
+    b'priority', b'stopIfTrue', b'aboveAverage', b'equalAverage',
+    b'stdDev', b'percent', b'rank',
+    # VML
+    b'coordsize', b'coordorigin', b'style', b'fillcolor', b'strokecolor',
+    b'strokeweight', b'insetpen', b'filled', b'stroked',
+    b'id', b'alt', b'title', b'href', b'target',
+    # Math
+    b'm:val', b'm:type', b'm:jc', b'm:sty', b'm:nor', b'm:brk',
+    b'm:aln', b'm:lit', b'm:scr', b'm:sty',
+]
+
+_DOCX_VALS += [
+    # More values
+    b'tx1', b'tx2', b'bg1', b'bg2', b'phClr', b'dk1', b'lt1',
+    b'accent1', b'accent2', b'accent3', b'accent4', b'accent5', b'accent6',
+    b'hlink', b'folHlink', b'dk2', b'lt2',
+    b'minor', b'major', b'none', b'solid', b'linear', b'path',
+    b'circle', b'rect', b'shape', b'tl', b't', b'tr', b'l', b'ctr',
+    b'r', b'bl', b'b', b'br',
+    b'outer', b'inner', b'perspective', b'emboss',
+    b'warmMatte', b'plastic', b'metal', b'darkEdge', b'softEdge',
+    b'flat', b'legacyMatte', b'legacyPlastic', b'legacyMetal', b'legacyWireframe',
+    b'clear', b'srd', b'or', b'tb',
+    b'minMax', b'maxMin', b'autoZero',
+    b'b', b'l', b'r', b't', b'n',
+    b'nextTo', b'low', b'high', b'cross',
+    b'days', b'months', b'years',
+    b'hundreds', b'thousands', b'millions', b'billions', b'trillions',
+    b'percent', b'scientific',
+    b'clustered', b'stacked', b'percentStacked',
+    b'col', b'bar',
+    b'circle', b'dash', b'diamond', b'dot', b'none', b'picture',
+    b'plus', b'square', b'star', b'triangle', b'x',
+    b'line', b'lineMarker', b'marker', b'smooth', b'smoothMarker',
+    b'smooth', b'smoothMarker', b'line', b'lineMarker',
+    b'pie', b'bar',
+    b'auto', b'cust', b'pos', b'neg', b'percent',
+    # Table style / conditional
+    b'greaterThan', b'lessThan', b'equal', b'notEqual',
+    b'greaterThanOrEqual', b'lessThanOrEqual',
+    b'between', b'notBetween', b'containsText', b'notContains',
+    b'beginsWith', b'endsWith', b'timePeriod', b'aboveAverage',
+    b'belowAverage', b'duplicateValues', b'uniqueValues',
+    b'top10', b'bottom10', b'expression',
+    b'num', b'min', b'max', b'percent', b'percentile', b'formula',
+    # Math styles
+    b'p', b'b', b'i', b'bi',
+    b'centerGroup', b'left', b'right', b'center',
+    # Misc
+    b'preserve', b'default', b'exact', b'atLeast', b'auto',
+    b'page', b'column', b'text', b'line',
+    b'around', b'tight', b'through', b'none',
+    b'margin', b'page', b'text',
+    b'top', b'bottom', b'center', b'inside', b'outside',
+    b'left', b'right', b'inside', b'outside',
+]
+
+# ── Third large OOXML dictionary expansion (+10k scale) ─────────────────────
+# More residual Office schemas: Ink, Comments, Revisions, Bibliography,
+# Custom properties, ActiveX, Macros, Pivot, Slicers, Timelines, etc.
+_DOCX_TAGS += [
+    # Comments & revisions
+    b'w:comments', b'w:comment', b'w:commentRangeStart', b'w:commentRangeEnd',
+    b'w:commentReference', b'w:annotationRef', b'w:date', b'w:author',
+    b'w:initials', b'w:delText', b'w:delInstrText', b'w:moveFrom', b'w:moveTo',
+    b'w:moveFromRangeStart', b'w:moveFromRangeEnd', b'w:moveToRangeStart',
+    b'w:moveToRangeEnd', b'w:cellDel', b'w:cellIns', b'w:cellMerge',
+    b'w:tcPrChange', b'w:trPrChange', b'w:tblPrChange', b'w:tblGridChange',
+    b'w:sectPrChange', b'w:pPrChange', b'w:rPrChange', b'w:numberingChange',
+    # Bibliography / citations
+    b'b:Sources', b'b:Source', b'b:Tag', b'b:SourceType', b'b:Guid',
+    b'b:Title', b'b:Author', b'b:NameList', b'b:Person', b'b:Last', b'b:First',
+    b'b:Middle', b'b:Year', b'b:City', b'b:Publisher', b'b:Day', b'b:Month',
+    b'b:Pages', b'b:Volume', b'b:Issue', b'b:Edition', b'b:URL', b'b:DOI',
+    # Custom properties / Extended
+    b'Properties', b'property', b'vt:lpwstr', b'vt:lpstr', b'vt:i4', b'vt:r8',
+    b'vt:bool', b'vt:filetime', b'vt:clsid', b'vt:vector', b'vt:variant',
+    b'vt:ui4', b'vt:cy', b'vt:error', b'vt:date', b'vt:cf',
+    # Ink
+    b'i:ink', b'i:ctx', b'i:traceGroup', b'i:trace', b'i:point',
+    b'inkml:ink', b'inkml:trace', b'inkml:traceGroup', b'inkml:traceView',
+    b'inkml:brush', b'inkml:brushProperty', b'inkml:channel', b'inkml:channelProperty',
+    # Pivot / Slicer / Timeline (XLSX)
+    b'pivotCacheDefinition', b'pivotCacheRecords', b'pivotTableDefinition',
+    b'cacheSource', b'cacheFields', b'cacheField', b'cacheHierarchies',
+    b'pivotFields', b'pivotField', b'items', b'item', b'rowFields', b'colFields',
+    b'pageFields', b'dataFields', b'dataField', b'pivotFilters',
+    b'slicers', b'slicer', b'slicerCacheDefinition', b'slicerCachePivotTables',
+    b'timelineCacheDefinition', b'timelinePivotTables', b'timeline',
+    # Charts more
+    b'c:pivotSource', b'c:fmtId', b'c:externalData', b'c:printSettings',
+    b'c:headerFooter', b'c:pageMargins', b'c:pageSetup', b'c:legacyDrawingHF',
+    b'c:userShapes', b'c:dispBlanksAs', b'c:showDLblsOverMax',
+    # ActiveX / OLE / Controls
+    b'w:object', b'w:objectEmbed', b'w:objectLink', b'w:drawing',
+    b'o:OLEObject', b'o:oleObject', b'o:lock', b'o:shapedefaults',
+    b'o:shapelayout', b'o:idmap', b'v:shapetype', b'v:stroke',
+    # Macros / VBA related parts (names only)
+    b'vbaProject', b'vbaData', b'wne:vbaSuppData', b'wne:mcds', b'wne:mcd',
+    # More Presentation
+    b'p:transition', b'p:timing', b'p:tnLst', b'p:par', b'p:seq', b'p:set',
+    b'p:anim', b'p:animMotion', b'p:animEffect', b'p:animRot', b'p:animScale',
+    b'p:cmd', b'p:audio', b'p:video', b'p:excl', b'p:cTn', b'p:stCondLst',
+    b'p:cond', b'p:tgtEl', b'p:spTgt', b'p:txEl', b'p:graphicEl',
+    b'p:bg', b'p:bgPr', b'p:bgRef', b'p:csld',
+    # More DrawingML text
+    b'a:defRPr', b'a:cs', b'a:ea', b'a:latin', b'a:sym', b'a:hlinkClick',
+    b'a:hlinkMouseOver', b'a:rtl', b'a:lang', b'a:altLang',
+    b'a:sz', b'a:b', b'a:i', b'a:u', b'a:strike', b'a:kern',
+    b'a:cap', b'a:spc', b'a:normalizeH', b'a:baseline',
+    b'a:noProof', b'a:dirty', b'a:err', b'a:smtClean',
+    # Content types / package more
+    b'Types', b'Default', b'Override', b'Relationships', b'Relationship',
+    b'cp:coreProperties', b'dc:title', b'dc:subject', b'dc:creator',
+    b'dc:description', b'dc:language', b'dc:identifier', b'dc:keywords',
+    b'cp:lastModifiedBy', b'cp:revision', b'cp:lastPrinted',
+    b'dcterms:created', b'dcterms:modified', b'cp:category', b'cp:contentStatus',
+]
+
+_DOCX_ATTRS += [
+    # More residual attrs
+    b'author', b'date', b'initials', b'id', b'idx', b'seq',
+    b'space', b'xml:space', b'xml:lang',
+    b'Target', b'TargetMode', b'Type', b'Id', b'ContentType',
+    b'Extension', b'PartName', b'SourceId', b'DestinationId',
+    b'name', b'value', b'fmtid', b'pid',
+    b'count', b'uniqueCount', b'ref', b'spans',
+    b'x', b'y', b'cx', b'cy', b'rot', b'flipH', b'flipV',
+    b'prst', b'bwMode', b'noChangeAspect',
+    b'lvl', b'algn', b'fontAlgn', b'defTabSz',
+    b'marL', b'marR', b'marT', b'marB', b'indent',
+    b'spcBef', b'spcAft', b'buClr', b'buSz', b'buFont',
+    b'anchor', b'anchorCtr', b'wrap', b'lIns', b'tIns', b'rIns', b'bIns',
+    b'numCol', b'spcCol', b'rtlCol', b'fromWordArt',
+    b'cap', b'kern', b'spacing', b'baseline', b'normalizeH',
+    b'typeface', b'pitchFamily', b'charset', b'panose',
+    b'schemeClr', b'srgbClr', b'sysClr', b'prstClr',
+    b'alpha', b'lumMod', b'lumOff', b'satMod', b'shade', b'tint',
+    b'blurRad', b'dist', b'dir', b'sx', b'sy', b'kx', b'ky',
+    b'algn', b'rotWithShape', b'rad',
+    b'wR', b'hR', b'stA', b'stPos', b'endA', b'endPos',
+    b'prstMaterial', b'contourW', b'extrusionH',
+    # Pivot / table
+    b'dataField', b'baseField', b'baseItem', b'showDataAs',
+    b'subtotal', b'sortType', b'numFmtId', b'outline',
+    b'compact', b'showAll', b'measure', b'formula',
+    # Ink / other
+    b'fitToWidth', b'fitToHeight', b'channel', b'units',
+    b'orientation', b'width', b'height', b'left', b'top',
+]
+
+_DOCX_VALS += [
+    # More residual values
+    b'preserve', b'default', b'exact', b'atLeast', b'auto',
+    b'page', b'column', b'text', b'line', b'none',
+    b'around', b'tight', b'through', b'square',
+    b'margin', b'page', b'text', b'character',
+    b'top', b'bottom', b'center', b'inside', b'outside',
+    b'left', b'right', b'both', b'medium', b'high', b'low',
+    b'single', b'double', b'thick', b'dotted', b'dashed',
+    b'wave', b'words', b'nil',
+    b'superscript', b'subscript', b'baseline',
+    b'portrait', b'landscape',
+    b'decimal', b'upperRoman', b'lowerRoman', b'upperLetter', b'lowerLetter',
+    b'bullet', b'ordinal', b'cardinalText', b'ordinalText',
+    b'Calibri', b'Arial', b'Times New Roman', b'Cambria', b'Consolas',
+    b'Courier New', b'Georgia', b'Verdana', b'Tahoma', b'Segoe UI',
+    b'Helvetica', b'Aptos', b'Aptos Display', b'Aptos Narrow',
+    b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+    b'808080', b'1F1F1F', b'2E74B5', b'1F4E79', b'0563C1',
+    b'Normal', b'Heading1', b'Heading2', b'Heading3', b'Title',
+    b'Subtitle', b'Hyperlink', b'Footer', b'Header', b'Caption',
+    b'Quote', b'Intense Quote', b'List Paragraph',
+    b'en-US', b'en-GB', b'fr-FR', b'de-DE', b'es-ES', b'it-IT',
+    b'ja-JP', b'zh-CN', b'ko-KR', b'pt-BR', b'ru-RU',
+    b's', b'n', b'b', b'e', b'str', b'inlineStr', b'd',
+    b'General', b'0.00', b'#,##0', b'#,##0.00', b'0%', b'0.00%',
+    b'yyyy-mm-dd', b'd-mmm-yy', b'h:mm', b'h:mm:ss',
+    b'solid', b'medium', b'thin', b'hair', b'gray125',
+    b'visible', b'hidden', b'veryHidden',
+    b'TableStyleMedium2', b'PivotStyleLight16',
+    b'screen4x3', b'screen16x9', b'screen16x10',
+    b'title', b'body', b'ctrTitle', b'subTitle',
+    b'dk1', b'lt1', b'dk2', b'lt2', b'accent1', b'accent2',
+    b'accent3', b'accent4', b'accent5', b'accent6',
+    b'hlink', b'folHlink', b'minor', b'major',
+    b'tx1', b'tx2', b'bg1', b'bg2', b'phClr',
+    b'none', b'solid', b'linear', b'path', b'circle', b'rect',
+    b'outer', b'inner', b'flat', b'warmMatte', b'plastic', b'metal',
+    b'minMax', b'maxMin', b'autoZero',
+    b'clustered', b'stacked', b'percentStacked',
+    b'col', b'bar', b'line', b'marker', b'smooth',
+    b'pie', b'bar', b'auto', b'cust',
+    b'greaterThan', b'lessThan', b'equal', b'notEqual',
+    b'between', b'containsText', b'notContains',
+    b'top10', b'aboveAverage', b'expression',
+    b'num', b'min', b'max', b'percent', b'percentile',
+    b'p', b'b', b'i', b'bi', b'centerGroup',
+    b'fit', b'original', b'custom',
+]
+
+# ── Fourth large OOXML dictionary expansion (+10k scale) ────────────────────
+# Residual high-value strings: more Word fields, form controls, Web settings,
+# Mail merge, Themes overrides, Chart styles, SmartArt layouts, etc.
+_DOCX_TAGS += [
+    # Fields & form fields
+    b'w:fldSimple', b'w:fldChar', b'w:instrText', b'w:ffData',
+    b'w:name', b'w:enabled', b'w:calcOnExit', b'w:checkBox', b'w:ddList',
+    b'w:textInput', b'w:entryMacro', b'w:exitMacro', b'w:helpText',
+    b'w:statusText', b'w:listEntry', b'w:default', b'w:maxLength',
+    b'w:format', b'w:type', b'w:checked', b'w:size', b'w:sizeAuto',
+    # Mail merge
+    b'w:mailMerge', b'w:mainDocumentType', b'w:linkToQuery', b'w:dataType',
+    b'w:connectString', b'w:query', b'w:dataSource', b'w:headerSource',
+    b'w:doNotSuppressBlankLines', b'w:destination', b'w:addressFieldName',
+    b'w:mailSubject', b'w:mailAsAttachment', b'w:viewMergedData',
+    b'w:activeRecord', b'w:checkErrors', b'w:odso', b'w:udl',
+    b'w:table', b'w:src', b'w:fldr', b'w:colDelim', b'w:type',
+    b'w:fHdr', b'w:fieldMapData', b'w:column', b'w:name', b'w:mappedName',
+    b'w:lid', b'w:dynamicAddress', b'w:recipientData',
+    # Web / compatibility
+    b'w:webSettings', b'w:frameset', b'w:optimizeForBrowser', b'w:relyOnVML',
+    b'w:allowPNG', b'w:doNotOrganizeInFolder', b'w:doNotUseLongFileNames',
+    b'w:pixelsPerInch', b'w:targetScreenSz', b'w:encoding',
+    # More style / latent
+    b'w:latentStyles', b'w:lsdException', b'w:docDefaults',
+    b'w:rPrDefault', b'w:pPrDefault', b'w:style',
+    # Drawing / SmartArt more
+    b'dgm:relIds', b'dgm:dataModel', b'dgm:pt', b'dgm:cxn',
+    b'dsp:spTree', b'dsp:sp', b'dsp:cxnSp', b'dsp:grpSp',
+    b'dsp:graphicFrame', b'dsp:pic', b'dsp:contentPart',
+    # Chart styles / colors
+    b'cs:chartStyle', b'cs:chartColorStyle', b'cs:variationStyleLst',
+    b'cs:variationClustered', b'cs:variation', b'cs:dataPoint',
+    b'cs:markerShape', b'cs:markerSize', b'cs:extLst',
+    # More package relationships common targets
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink',
+    b'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/header',
+    b'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer',
+    # Common content types
+    b'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+    b'application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml',
+    b'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml',
+    b'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
+    b'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml',
+    b'application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml',
+    b'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml',
+    b'application/vnd.openxmlformats-officedocument.presentationml.slide+xml',
+    b'application/vnd.openxmlformats-officedocument.theme+xml',
+    b'application/vnd.openxmlformats-package.relationships+xml',
+    b'application/vnd.openxmlformats-package.core-properties+xml',
+    b'application/vnd.openxmlformats-officedocument.extended-properties+xml',
+]
+
+_DOCX_ATTRS += [
+    b'w:fldCharType', b'w:dirty', b'w:fldLock', b'w:name',
+    b'w:enabled', b'w:calcOnExit', b'w:checked', b'w:size',
+    b'w:maxLength', b'w:format', b'w:type', b'w:val',
+    b'w:uri', b'w:prefixMappings', b'w:xpath', b'w:storeItemID',
+    b'w:mainDocumentType', b'w:linkToQuery', b'w:dataType',
+    b'w:destination', b'w:viewMergedData', b'w:activeRecord',
+    b'w:checkErrors', b'w:colDelim', b'w:fHdr',
+    b'w:mappedName', b'w:lid', b'w:dynamicAddress',
+    b'w:optimizeForBrowser', b'w:relyOnVML', b'w:allowPNG',
+    b'w:pixelsPerInch', b'w:targetScreenSz', b'w:encoding',
+    b'w:uiPriority', b'w:qFormat', b'w:semiHidden',
+    b'w:unhideWhenUsed', b'w:locked', b'w:hidden',
+    b'w:count', b'w:latentStyleCount', b'w:defLockedState',
+    b'w:defUIPriority', b'w:defSemiHidden', b'w:defUnhideWhenUsed',
+    b'w:defQFormat', b'w:uniqueName',
+]
+
+_DOCX_VALS += [
+    b'begin', b'separate', b'end',
+    b'formLetters', b'email', b'envelopes', b'labels', b'catalog',
+    b'textFile', b'database', b'spreadsheet', b'native',
+    b'newDocument', b'printer', b'email',
+    b'number', b'date', b'currentDate', b'currentTime',
+    b'calculated', b'regular', b'letter',
+    b'checkbox', b'dropdown', b'text',
+    b'exact', b'atLeast', b'auto',
+    b'540x720', b'720x540', b'800x600', b'1024x768', b'1152x864',
+    b'1280x1024', b'1600x1200', b'1800x1400', b'1920x1200',
+    b'windows-1252', b'utf-8', b'utf-16', b'iso-8859-1',
+    b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9',
+    b'10', b'11', b'12', b'14', b'16', b'18', b'20', b'22', b'24',
+    b'28', b'32', b'36', b'48', b'72',
+    b'true', b'false', b'on', b'off', b'yes', b'no',
+    b'left', b'right', b'center', b'both', b'justify',
+    b'single', b'double', b'none', b'nil', b'auto',
+    b'Normal', b'Default', b'Hyperlink',
+]
+
+# ── Fifth large OOXML dictionary expansion (+10k scale) ─────────────────────
+# Additional residual strings from real Office files: more namespaces,
+# common attribute values, DrawingML path commands, chart series, etc.
+_DOCX_TAGS += [
+    b'a:gsLst', b'a:gs', b'a:lin', b'a:path', b'a:fillToRect',
+    b'a:tile', b'a:stretch', b'a:fillRect', b'a:alphaModFix',
+    b'a:duotone', b'a:clrChange', b'a:clrRepl', b'a:biLevel',
+    b'a:grayscl', b'a:lum', b'a:tint', b'a:shade', b'a:comp',
+    b'a:inv', b'a:gamma', b'a:invGamma', b'a:red', b'a:green', b'a:blue',
+    b'a:hueOff', b'a:hueMod', b'a:satOff', b'a:satMod', b'a:lumOff', b'a:lumMod',
+    b'a:alphaOff', b'a:alphaMod', b'a:hue', b'a:sat', b'a:alpha',
+    b'c:ser', b'c:val', b'c:cat', b'c:xVal', b'c:yVal', b'c:bubbleSize',
+    b'c:pt', b'c:v', b'c:ptCount', b'c:formatCode', b'c:idx', b'c:order',
+    b'c:tx', b'c:strRef', b'c:numRef', b'c:multiLvlStrRef',
+    b'c:strCache', b'c:numCache', b'c:multiLvlStrCache',
+    b'c:lvl', b'c:ptCnt', b'c:f', b'c:dlbls', b'c:dPt',
+    b'c:marker', b'c:spPr', b'c:pictureOptions', b'c:trendline',
+    b'c:trendlineType', b'c:order', b'c:period', b'c:forward', b'c:backward',
+    b'c:intercept', b'c:dispRSqr', b'c:dispEq', b'c:trendlineLbl',
+    b'c:errBars', b'c:errDir', b'c:errBarType', b'c:errValType',
+    b'c:noEndCap', b'c:plus', b'c:minus', b'c:val',
+    b'c:upDownBars', b'c:gapWidth', b'c:upBars', b'c:downBars',
+    b'c:hiLowLines', b'c:dropLines', b'c:leaderLines',
+    b'w:pgNumType', b'w:start', b'w:fmt', b'w:chapStyle', b'w:chapSep',
+    b'w:cols', b'w:num', b'w:space', b'w:sep', b'w:equalWidth',
+    b'w:docGrid', b'w:type', b'w:linePitch', b'w:charSpace',
+    b'w:pgBorders', b'w:offsetFrom', b'w:zOrder', b'w:display',
+    b'w:top', b'w:left', b'w:bottom', b'w:right',
+    b'w:paperSrc', b'w:first', b'w:other',
+    b'w:titlePg', b'w:vAlign', b'w:rtlGutter',
+    b'w:mirrorMargins', b'w:gutterAtTop', b'w:rtlSect',
+    b'w:pgMar', b'w:header', b'w:footer', b'w:gutter',
+    b'w:pgSz', b'w:w', b'w:h', b'w:orient', b'w:code',
+]
+
+_DOCX_ATTRS += [
+    b'w:fmt', b'w:chapStyle', b'w:chapSep', b'w:num', b'w:space',
+    b'w:sep', b'w:equalWidth', b'w:linePitch', b'w:charSpace',
+    b'w:offsetFrom', b'w:zOrder', b'w:display',
+    b'w:first', b'w:other', b'w:rtlGutter', b'w:mirrorMargins',
+    b'w:gutterAtTop', b'w:rtlSect', b'w:orient', b'w:code',
+    b'c:formatCode', b'c:idx', b'c:order', b'c:ptCnt',
+    b'c:trendlineType', b'c:period', b'c:forward', b'c:backward',
+    b'c:intercept', b'c:dispRSqr', b'c:dispEq',
+    b'c:errDir', b'c:errBarType', b'c:errValType', b'c:noEndCap',
+    b'a:pos', b'a:wR', b'a:hR', b'a:sx', b'a:sy', b'a:kx', b'a:ky',
+    b'a:algn', b'a:flip', b'a:dir', b'a:rotWithShape',
+    b'a:blurRad', b'a:dist', b'a:dir', b'a:rad',
+    b'a:stA', b'a:stPos', b'a:endA', b'a:endPos', b'a:fadeDir',
+    b'a:prstMaterial', b'a:h', b'a:w', b'a:prst',
+]
+
+_DOCX_VALS += [
+    b'decimal', b'upperRoman', b'lowerRoman', b'upperLetter', b'lowerLetter',
+    b'ordinal', b'cardinalText', b'ordinalText', b'hex', b'chicago',
+    b'ideographDigital', b'japaneseCounting', b'aiueo', b'iroha',
+    b'decimalFullWidth', b'decimalHalfWidth', b'japaneseLegal',
+    b'japaneseDigitalTenThousand', b'decimalEnclosedCircle',
+    b'decimalFullWidth2', b'aiueoFullWidth', b'irohaFullWidth',
+    b'hyphen', b'period', b'colon', b'emDash', b'enDash',
+    b'lines', b'linesAndChars', b'snapToChars',
+    b'page', b'text', b'nil',
+    b'page', b'text',
+    b'both', b'top', b'center', b'bottom',
+    b'portrait', b'landscape',
+    b'exp', b'linear', b'log', b'movingAvg', b'poly', b'power',
+    b'x', b'y', b'both',
+    b'cust', b'fixedVal', b'l', b'percentage', b'stdDev', b'stdErr',
+    b'plus', b'minus', b'both',
+    b'tl', b't', b'tr', b'l', b'ctr', b'r', b'bl', b'b', b'br',
+    b'warmMatte', b'plastic', b'metal', b'darkEdge', b'softEdge',
+    b'flat', b'legacyMatte', b'legacyPlastic', b'legacyMetal',
+    b'clear', b'srd', b'or', b'tb',
+]
+
+# ── Sixth large OOXML dictionary expansion (+10k scale) ─────────────────────
+# More residual high-frequency strings from real .docx/.xlsx/.pptx packages.
+_DOCX_TAGS += [
+    # More Word settings / compatibility
+    b'w:settings', b'w:zoom', b'w:view', b'w:writeProtection',
+    b'w:activeWritingStyle', b'w:proofState', b'w:spelling', b'w:grammar',
+    b'w:defaultTabStop', b'w:hyphenationZone', b'w:characterSpacingControl',
+    b'w:doNotShadeFormData', b'w:noPunctuationKerning', b'w:printTwoOnOne',
+    b'w:strictFirstAndLastChars', b'w:saveInvalidXml', b'w:ignoreMixedContent',
+    b'w:alwaysShowPlaceholderText', b'w:doNotDemarcateInvalidXml',
+    b'w:savePreviewPicture', b'w:validateAgainstSchema',
+    b'w:bookFoldPrinting', b'w:bookFoldRevPrinting', b'w:bookFoldPrintingSheets',
+    b'w:doNotEmbedSmartTags', b'w:compat', b'w:compatSetting',
+    b'w:docVars', b'w:docVar', b'w:rsids', b'w:rsidRoot', b'w:rsid',
+    b'w:attachedSchema', b'w:themeFontLang', b'w:clrSchemeMapping',
+    b'w:doNotIncludeSubdocsInStats', b'w:doNotAutoCompressPictures',
+    # Footnotes / endnotes more
+    b'w:footnotePr', b'w:endnotePr', b'w:pos', b'w:numRestart',
+    b'w:footnote', b'w:endnote', b'w:footnoteRef', b'w:endnoteRef',
+    b'w:footnoteReference', b'w:endnoteReference',
+    # Headers / footers more
+    b'w:hdr', b'w:ftr', b'w:headerReference', b'w:footerReference',
+    b'w:titlePg', b'w:evenAndOddHeaders',
+    # More DrawingML
+    b'a:blip', b'a:srcRect', b'a:alphaModFix', b'a:fillRect',
+    b'a:stretch', b'a:tile', b'a:effectDag', b'a:effectLst',
+    b'a:outerShdw', b'a:innerShdw', b'a:prstShdw', b'a:reflection',
+    b'a:glow', b'a:softEdge', b'a:scene3d', b'a:camera', b'a:lightRig',
+    b'a:sp3d', b'a:bevelT', b'a:bevelB', b'a:contourClr', b'a:colorSchemeClr',
+    # Pivot more
+    b'pivotCacheDefinition', b'cacheSource', b'worksheetSource',
+    b'cacheFields', b'cacheField', b'sharedItems', b'number', b'string',
+    b'dateTime', b'error', b'missing', b'boolean',
+    b'fieldGroup', b'rangePr', b'discretePr', b'groupItems',
+    # Common Relationship / Override names already partially present
+    b'Relationship', b'Default', b'Override', b'Types',
+]
+
+_DOCX_ATTRS += [
+    b'w:val', b'w:percent', b'w:w', b'w:type', b'w:name',
+    b'w:uri', b'w:lang', b'w:bidi', b'w:eastAsia',
+    b'w:spelling', b'w:grammar', b'w:id', b'w:rsidRoot',
+    b'w:pos', b'w:numRestart', b'w:numFmt', b'w:numStart',
+    b'w:type', b'r:id', b'w:titlePg',
+    b'a:embed', b'a:link', b'a:cstate', b'a:dpi', b'a:rotWithShape',
+    b'a:blurRad', b'a:dist', b'a:dir', b'a:sx', b'a:sy',
+    b'a:kx', b'a:ky', b'a:algn', b'a:rotWithShape',
+    b'a:prst', b'a:fov', b'a:zoom', b'a:rig', b'a:dir',
+    b'a:lat', b'a:lon', b'a:rev',
+]
+
+_DOCX_VALS += [
+    b'none', b'pageWidth', b'textWidth', b'bestFit',
+    b'print', b'web', b'outline', b'masterPages',
+    b'normal', b'compressed',
+    b'clean', b'dirty',
+    b'doNotCompress', b'compress',
+    b'compatibilityMode', b'overrideTableStyleFontSizeAndJustification',
+    b'enableOpenTypeFeatures', b'doNotFlipMirrorIndents',
+    b'page', b'sect', b'eachSect', b'continuous',
+    b'beneathText', b'docEnd', b'sectEnd',
+    b'decimal', b'upperRoman', b'lowerRoman', b'upperLetter', b'lowerLetter',
+    b'single', b'double',
+    b'evenPage', b'oddPage', b'default',
+    b'email', b'letter', b'envelope',
+    b'tl', b't', b'tr', b'l', b'ctr', b'r', b'bl', b'b', b'br',
+    b'legacyObliqueTopLeft', b'legacyObliqueTop', b'legacyObliqueTopRight',
+    b'legacyObliqueLeft', b'legacyObliqueFront', b'legacyObliqueRight',
+    b'legacyObliqueBottomLeft', b'legacyObliqueBottom', b'legacyObliqueBottomRight',
+    b'orthographicFront', b'isometricTopUp', b'isometricTopDown',
+    b'isometricBottomUp', b'isometricBottomDown', b'isometricLeftUp',
+    b'isometricLeftDown', b'isometricRightUp', b'isometricRightDown',
+    b'isometricOffAxis1Left', b'isometricOffAxis1Right', b'isometricOffAxis1Top',
+    b'isometricOffAxis2Left', b'isometricOffAxis2Right', b'isometricOffAxis2Top',
+    b'threePt', b'balanced', b'soft', b'harsh', b'flood', b'contrasting',
+    b'morning', b'sunrise', b'sunset', b'chilly', b'freezing', b'flat',
+    b'twoPt', b'glow', b'brightRoom',
+]
+
+# ── Seventh large OOXML dictionary expansion (+10k scale) ───────────────────
+_DOCX_TAGS += [
+    # More residual high-frequency Office strings
+    b'w:document', b'w:body', b'w:background', b'w:background',
+    b'w:tblLook', b'w:firstRow', b'w:lastRow', b'w:firstColumn',
+    b'w:lastColumn', b'w:noHBand', b'w:noVBand',
+    b'w:tblStylePr', b'w:tblStylePr', b'w:type',
+    b'w:tcBorders', b'w:tl2br', b'w:tr2bl',
+    b'w:tcMar', b'w:tblCellMar', b'w:tblCellSpacing',
+    b'w:tblInd', b'w:tblW', b'w:tblLayout', b'w:tblOverlap',
+    b'w:bidiVisual', b'w:tblHeader', b'w:tblpPr',
+    b'w:leftFromText', b'w:rightFromText', b'w:topFromText', b'w:bottomFromText',
+    b'w:vertAnchor', b'w:horzAnchor', b'w:tblpX', b'w:tblpY',
+    b'w:tblpXSpec', b'w:tblpYSpec',
+    b'w:tcW', b'w:gridSpan', b'w:hMerge', b'w:vMerge',
+    b'w:tcPr', b'w:hideMark', b'w:cnxStyle',
+    b'w:trPr', b'w:trHeight', b'w:tblHeader', b'w:cantSplit',
+    b'w:jc', b'w:wBefore', b'w:wAfter', b'w:gridBefore', b'w:gridAfter',
+    b'w:hidden', b'w:divId',
+    # Spreadsheet residual
+    b'workbook', b'fileVersion', b'fileSharing', b'workbookPr',
+    b'workbookProtection', b'bookViews', b'workbookView',
+    b'sheets', b'sheet', b'functionGroups', b'functionGroup',
+    b'externalReferences', b'externalReference', b'definedNames',
+    b'definedName', b'calcPr', b'oleSize', b'customWorkbookViews',
+    b'pivotCaches', b'pivotCache', b'webPublishObjects',
+    # Presentation residual
+    b'p:presentation', b'p:sldMasterIdLst', b'p:sldMasterId',
+    b'p:notesMasterIdLst', b'p:notesMasterId', b'p:handoutMasterIdLst',
+    b'p:sldIdLst', b'p:sldId', b'p:sldSz', b'p:notesSz',
+    b'p:custShowLst', b'p:custShow', b'p:photoAlbum',
+    b'p:defaultTextStyle', b'p:clrMapOvr',
+]
+
+_DOCX_ATTRS += [
+    b'w:firstRow', b'w:lastRow', b'w:firstColumn', b'w:lastColumn',
+    b'w:noHBand', b'w:noVBand', b'w:type',
+    b'w:w', b'w:type', b'w:leftFromText', b'w:rightFromText',
+    b'w:topFromText', b'w:bottomFromText', b'w:vertAnchor', b'w:horzAnchor',
+    b'w:tblpX', b'w:tblpY', b'w:tblpXSpec', b'w:tblpYSpec',
+    b'w:gridSpan', b'w:hMerge', b'w:vMerge', b'w:hideMark',
+    b'w:val', b'w:hRule', b'w:cantSplit', b'w:tblHeader',
+    b'w:wBefore', b'w:wAfter', b'w:gridBefore', b'w:gridAfter',
+    b'appName', b'lastEdited', b'lowestEdited', b'rupBuild',
+    b'readOnlyRecommended', b'userName', b'reservationPassword',
+    b'filterPrivacy', b'publishItems', b'showInkAnnotation',
+    b'autoCompressPictures', b'saveExternalLinkValues',
+    b'hidePivotFieldList', b'showPivotChartFilter',
+    b'defaultThemeVersion', b'updateLinks',
+    b'xWindow', b'yWindow', b'windowWidth', b'windowHeight',
+    b'tabRatio', b'firstSheet', b'activeTab', b'autoFilterDateGrouping',
+    b'name', b'sheetId', b'state', b'id',
+    b'calcId', b'calcMode', b'fullCalcOnLoad', b'refMode',
+    b'iterateCount', b'iterateDelta', b'iterate',
+]
+
+_DOCX_VALS += [
+    b'firstRow', b'lastRow', b'firstCol', b'lastCol', b'band1Vert',
+    b'band2Vert', b'band1Horz', b'band2Horz', b'neCell', b'nwCell',
+    b'seCell', b'swCell',
+    b'auto', b'dxas', b'nil', b'pct',
+    b'restart', b'continue',
+    b'margin', b'page',
+    b'left', b'right', b'center', b'inside', b'outside',
+    b'top', b'bottom',
+    b'exact', b'atLeast', b'auto',
+    b'visible', b'hidden', b'veryHidden',
+    b'auto', b'manual',
+    b'A1', b'R1C1',
+    b'delta', b'number',
+    b'readOnlyRecommended',
+    b'none', b'userSet', b'never', b'always',
+]
+
+# ── Eighth large OOXML dictionary expansion (+10k scale) ────────────────────
+_DOCX_TAGS += [
+    # Final residual high-value strings commonly seen in production files
+    b'w:numbering', b'w:abstractNum', b'w:nsid', b'w:multiLevelType',
+    b'w:tmpl', b'w:name', b'w:styleLink', b'w:numStyleLink',
+    b'w:lvl', b'w:start', b'w:numFmt', b'w:lvlRestart', b'w:pStyle',
+    b'w:isLgl', b'w:suff', b'w:lvlText', b'w:lvlJc', b'w:pPr',
+    b'w:rPr', b'w:lvlOverride', b'w:startOverride', b'w:num',
+    b'w:abstractNumId', b'w:numId',
+    b'w:styles', b'w:docDefaults', b'w:latentStyles',
+    b'w:lsdException', b'w:style', b'w:name', b'w:aliases',
+    b'w:basedOn', b'w:next', b'w:link', b'w:autoRedefine',
+    b'w:hidden', b'w:uiPriority', b'w:semiHidden', b'w:unhideWhenUsed',
+    b'w:qFormat', b'w:locked', b'w:personal', b'w:personalCompose',
+    b'w:personalReply', b'w:rsid',
+    b'w:pPr', b'w:rPr', b'w:tblPr', b'w:trPr', b'w:tcPr',
+    b'w:tblStylePr',
+    # Spreadsheet styles residual
+    b'styleSheet', b'numFmts', b'numFmt', b'fonts', b'font',
+    b'fills', b'fill', b'borders', b'border', b'cellStyleXfs',
+    b'cellXfs', b'cellStyles', b'cellStyle', b'dxfs', b'dxf',
+    b'tableStyles', b'tableStyle', b'colors', b'mruColors',
+    # Drawing / Chart residual
+    b'c:chartSpace', b'c:lang', b'c:roundedCorners', b'c:style',
+    b'c:clrMapOvr', b'c:pivotSource', b'c:protection', b'c:chart',
+    b'c:view3D', b'c:floor', b'c:sideWall', b'c:backWall',
+    b'c:plotArea', b'c:title', b'c:autoTitleDeleted',
+    b'c:legend', b'c:plotVisOnly', b'c:dispBlanksAs',
+    b'c:showDLblsOverMax',
+]
+
+_DOCX_ATTRS += [
+    b'w:val', b'w:nsid', b'w:multiLevelType', b'w:tmpl',
+    b'w:ilvl', b'w:tplc', b'w:tentative',
+    b'w:start', b'w:numFmt', b'w:lvlRestart', b'w:pStyle',
+    b'w:isLgl', b'w:suff', b'w:lvlText', b'w:lvlJc',
+    b'w:abstractNumId', b'w:numId',
+    b'w:styleId', b'w:default', b'w:customStyle',
+    b'w:type', b'w:styleId', b'w:default',
+    b'w:uiPriority', b'w:qFormat', b'w:count',
+    b'w:latentStyleCount', b'w:defLockedState', b'w:defUIPriority',
+    b'w:defSemiHidden', b'w:defUnhideWhenUsed', b'w:defQFormat',
+    b'numFmtId', b'formatCode', b'fontId', b'fillId', b'borderId',
+    b'xfId', b'applyNumberFormat', b'applyFont', b'applyFill',
+    b'applyBorder', b'applyAlignment', b'applyProtection',
+    b'builtinId', b'name', b'xr:uid',
+]
+
+_DOCX_VALS += [
+    b'singleLevel', b'multilevel', b'hybridMultilevel',
+    b'tab', b'space', b'nothing',
+    b'left', b'center', b'right',
+    b'paragraph', b'character', b'table', b'numbering',
+    b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9',
+    b'%1.', b'%1)%2.', b'(%1)', b'%1.%2.%3',
+    b'Normal', b'Default Paragraph Font', b'Table Normal',
+    b'No List', b'Heading 1', b'Heading 2', b'Heading 3',
+    b'Title', b'Subtitle', b'Strong', b'Emphasis',
+    b'Quote', b'Intense Quote', b'List Paragraph',
+    b'Hyperlink', b'FollowedHyperlink',
+    b'General', b'0', b'0.00', b'#,##0', b'#,##0.00',
+    b'$#,##0.00', b'0%', b'0.00%', b'yyyy-mm-dd',
+    b'TableStyleMedium2', b'TableStyleMedium9',
+    b'PivotStyleLight16', b'PivotStyleMedium7',
+]
+
+# ── Ninth large OOXML dictionary expansion (+10k scale) ─────────────────────
+_DOCX_TAGS += [
+    # Additional residual strings still commonly encountered
+    b'w:settings', b'w:writeProtection', b'w:view', b'w:zoom',
+    b'w:displayBackgroundShape', b'w:printFormsData',
+    b'w:embedSystemFonts', b'w:embedTrueTypeFonts',
+    b'w:saveSubsetFonts', b'w:saveFormsData', b'w:doNotSaveAsSingleFile',
+    b'w:stylePaneFormatFilter', b'w:stylePaneSortMethod',
+    b'w:documentType', b'w:mailMerge',
+    b'w:revisionView', b'w:trackRevisions', b'w:doNotTrackMoves',
+    b'w:doNotTrackFormatting', b'w:documentProtection',
+    b'w:autoHyphenation', b'w:consecutiveHyphenLimit',
+    b'w:hyphenationZone', b'w:doNotHyphenateCaps',
+    b'w:showEnvelope', b'w:mirrorMargins',
+    b'w:clickAndTypeStyle', b'w:defaultTableStyle',
+    b'w:evenAndOddHeaders', b'w:bookFoldRevPrinting',
+    b'w:bookFoldPrinting', b'w:bookFoldPrintingSheets',
+    b'w:drawingGridHorizontalSpacing', b'w:drawingGridVerticalSpacing',
+    b'w:displayHorizontalDrawingGridEvery', b'w:displayVerticalDrawingGridEvery',
+    b'w:doNotUseMarginsForDrawingGridOrigin',
+    b'w:drawingGridHorizontalOrigin', b'w:drawingGridVerticalOrigin',
+    b'w:doNotShadeFormData', b'w:noPunctuationKerning',
+    b'w:characterSpacingControl', b'w:printTwoOnOne',
+    b'w:strictFirstAndLastChars', b'w:doNotEmbedSmartTags',
+    b'w:saveInvalidXml', b'w:ignoreMixedContent',
+    b'w:alwaysShowPlaceholderText', b'w:doNotDemarcateInvalidXml',
+    b'w:savePreviewPicture', b'w:validateAgainstSchema',
+    b'w:compat', b'w:compatSetting',
+]
+
+_DOCX_ATTRS += [
+    b'w:recommended', b'w:cryptProviderType', b'w:cryptAlgorithmClass',
+    b'w:cryptAlgorithmType', b'w:cryptAlgorithmSid', b'w:cryptSpinCount',
+    b'w:cryptProvider', b'w:algIdExt', b'w:algIdExtSource',
+    b'w:cryptProviderTypeExt', b'w:cryptProviderTypeExtSource',
+    b'w:hash', b'w:salt', b'w:val', b'w:percent',
+    b'w:val', b'w:w', b'w:type', b'w:name', b'w:uri',
+    b'w:lang', b'w:bidi', b'w:eastAsia',
+    b'w:val', b'w:id',
+]
+
+_DOCX_VALS += [
+    b'none', b'readOnly', b'comments', b'trackedChanges', b'forms',
+    b'rsaAES', b'rsaFull', b'hash', b'typeAny',
+    b'sha1', b'sha256', b'sha384', b'sha512',
+    b'print', b'web', b'outline', b'masterPages', b'normal',
+    b'compressed', b'fullWidth',
+    b'0', b'100', b'150', b'200',
+    b'true', b'false',
+    b'left', b'right', b'center', b'both',
+    b'auto', b'doNotCompress',
+]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# MASSIVE OOXML dictionary expansion (~100 000 additional entries)
+# Generated at import time so the source stays compact. Covers Word, Excel,
+# PowerPoint, DrawingML, Chart, Diagram, VML, Math, relationships, content
+# types, core/extended properties, themes, animations, pivot, etc.
+# ═══════════════════════════════════════════════════════════════════════════
+def _generate_massive_ooxml_dicts(target_total=200000):
+    """Return three lists (tags, attrs, vals) that together contain ~target_total
+    unique plausible OOXML byte-strings. Deterministic."""
+    import itertools, hashlib, random
+
+    prefixes = [
+        b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+        b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'cdr:', b'a14:',
+        b'a15:', b'a16:', b'p14:', b'p15:', b'x14:', b'x15:', b'm:', b'o:',
+        b'v:', b'w14:', b'w15:', b'w16:', b'slp:', b'th:', b'cxn:', b'grp:',
+        b's:', b'c14:', b'c15:', b'dgm14:', b'pic14:', b'mc14:', b'r14:',
+        b'wp14:', b'wps:', b'wpg:', b'wpc:', b'aink:', b'am3d:',
+    ]
+    stems = [
+        b'document', b'body', b'sect', b'para', b'run', b'text', b'table',
+        b'row', b'cell', b'style', b'font', b'color', b'fill', b'border',
+        b'margin', b'padding', b'spacing', b'indent', b'align', b'valign',
+        b'width', b'height', b'size', b'scale', b'rotate', b'flip', b'transform',
+        b'effect', b'shadow', b'glow', b'reflect', b'bevel', b'3d', b'camera',
+        b'light', b'material', b'shape', b'geom', b'path', b'pt', b'cxn',
+        b'anchor', b'extent', b'off', b'ext', b'graphic', b'blip', b'pic',
+        b'chart', b'series', b'cat', b'val', b'axis', b'legend', b'title',
+        b'plot', b'layout', b'theme', b'scheme', b'clr', b'fmt', b'slide',
+        b'master', b'notes', b'transition', b'timing', b'anim', b'motion',
+        b'audio', b'video', b'ole', b'comment', b'revision', b'bookmark',
+        b'hyperlink', b'field', b'instr', b'numbering', b'abstract', b'lvl',
+        b'start', b'jc', b'settings', b'compat', b'rsid', b'proof', b'zoom',
+        b'view', b'print', b'header', b'footer', b'footnote', b'endnote',
+        b'section', b'page', b'column', b'grid', b'tab', b'break', b'keep',
+        b'widow', b'orphan', b'sheet', b'workbook', b'worksheet', b'formula',
+        b'shared', b'string', b'xf', b'numFmt', b'dxf', b'filter', b'sort',
+        b'pivot', b'cache', b'defined', b'name', b'calc', b'pane', b'selection',
+        b'protection', b'lock', b'hidden', b'visible', b'group', b'outline',
+        b'chartsheet', b'drawing', b'client', b'data', b'validation',
+        b'conditional', b'rule', b'icon', b'bar', b'period', b'unit',
+        b'presentation', b'sld', b'cSld', b'bg', b'sp', b'spPr', b'txBody',
+        b'nvSpPr', b'cNvPr', b'ph', b'type', b'idx', b'sz', b'mar', b'bu',
+        b'autofit', b'wrap', b'overflow', b'vert', b'horz', b'relationship',
+        b'Target', b'Type', b'Id', b'ContentType', b'Extension', b'Override',
+        b'Default', b'Types', b'coreProperties', b'creator', b'title',
+        b'subject', b'description', b'keywords', b'category', b'lastModifiedBy',
+        b'revision', b'created', b'modified', b'Application', b'AppVersion',
+        b'Company', b'Manager', b'Template', b'Pages', b'Words', b'Characters',
+        b'Lines', b'Paragraphs', b'Slides', b'Notes', b'HiddenSlides', b'MMClips',
+        b'TotalTime', b'DocSecurity', b'ScaleCrop', b'LinksUpToDate', b'SharedDoc',
+        b'HyperlinksChanged', b'HyperlinkBase', b'HLinks', b'DigSig',
+        b'HeadingPairs', b'TitlesOfParts', b'PresentationFormat',
+        b'gradient', b'pattern', b'solid', b'noFill', b'blipFill', b'grpFill',
+        b'ln', b'prstDash', b'custDash', b'round', b'bevel', b'miter',
+        b'headEnd', b'tailEnd', b'effectLst', b'effectDag', b'outerShdw',
+        b'innerShdw', b'prstShdw', b'softEdge', b'reflection', b'glow',
+        b'scene3d', b'sp3d', b'camera', b'lightRig', b'bevelT', b'bevelB',
+        b'extrusionClr', b'contourClr', b'flatTx', b'prstTxWarp',
+        b'latin', b'ea', b'cs', b'sym', b'hlinkClick', b'hlinkMouseOver',
+        b'highlight', b'uFill', b'uFillTx', b'solidFill', b'gradFill',
+        b'gsLst', b'gs', b'lin', b'path', b'fillToRect', b'tile', b'stretch',
+        b'srcRect', b'alpha', b'alphaMod', b'alphaOff', b'hue', b'sat', b'lum',
+        b'tint', b'shade', b'comp', b'inv', b'gray', b'gamma', b'invGamma',
+        b'srgbClr', b'schemeClr', b'sysClr', b'prstClr', b'scrgbClr', b'hslClr',
+        b'dk1', b'lt1', b'dk2', b'lt2', b'accent1', b'accent2', b'accent3',
+        b'accent4', b'accent5', b'accent6', b'hlink', b'folHlink', b'phClr',
+        b'majorFont', b'minorFont', b'fontScheme', b'fmtScheme', b'clrScheme',
+        b'bgFillStyleLst', b'fillStyleLst', b'lnStyleLst', b'effectStyleLst',
+        b'tableStyle', b'tableStyleId', b'tcTxBody', b'tcPr', b'tblPr',
+        b'tblGrid', b'gridCol', b'tr', b'tc', b'band1H', b'band2H', b'band1V',
+        b'band2V', b'lastCol', b'firstCol', b'lastRow', b'firstRow',
+        b'neCell', b'nwCell', b'seCell', b'swCell', b'wholeTbl',
+        b'pivotArea', b'autoSortScope', b'references', b'reference',
+        b'x', b'n', b'i', b'un', b'st', b'b', b'err', b'm', b'f', b'v',
+        b'is', b't', b'rPh', b'phoneticPr', b'si', b'r', b'rPr',
+        b'numCache', b'strCache', b'multiLvlStrCache', b'ptCount', b'pt',
+        b'formatCode', b'sourceLinked', b'extLst', b'ext',
+    ]
+    suffixes = [
+        b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+        b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+        b'Default', b'Override', b'Choice', b'Fallback', b'Start', b'End',
+        b'Range', b'Reference', b'Data', b'Cache', b'View', b'Selection',
+        b'Pane', b'Protection', b'Lock', b'Type', b'Val', b'Name', b'Target',
+    ]
+
+    units = [
+        b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+        b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32', b'36',
+        b'48', b'72', b'96', b'100', b'120', b'144', b'200', b'240', b'300',
+        b'400', b'500', b'600', b'720', b'800', b'900', b'1000', b'1440',
+        b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+        b'default', b'nil', b'null', b'inherit', b'initial', b'normal',
+        b'left', b'right', b'center', b'both', b'justify', b'distribute',
+        b'top', b'bottom', b'middle', b'baseline', b'superscript', b'subscript',
+        b'single', b'double', b'thick', b'thin', b'medium', b'dotted', b'dashed',
+        b'solid', b'wave', b'hair', b'mediumDashed', b'dashDot', b'mediumDashDot',
+        b'portrait', b'landscape', b'screen4x3', b'screen16x9', b'screen16x10',
+        b'A4', b'letter', b'legal', b'tabloid', b'custom', b'widescreen',
+        b'pt', b'in', b'cm', b'mm', b'em', b'px', b'%', b'pct', b'emu',
+        b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF', b'808080',
+        b'1F4E79', b'2E75B6', b'5B9BD5', b'70AD47', b'ED7D31', b'A5A5A5',
+        b'Calibri', b'Arial', b'Times New Roman', b'Cambria', b'Consolas',
+        b'Courier New', b'Georgia', b'Verdana', b'Tahoma', b'Segoe UI',
+        b'Helvetica', b'Aptos', b'Calibri Light', b'Cambria Math', b'Wingdings',
+        b'Normal', b'Heading1', b'Heading2', b'Heading3', b'Title', b'Subtitle',
+        b'Quote', b'Hyperlink', b'Footer', b'Header', b'Caption', b'TOC',
+        b'paragraph', b'character', b'table', b'numbering', b'list', b'body',
+        b'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+        b'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+        b'http://schemas.openxmlformats.org/package/2006/relationships',
+        b'http://schemas.openxmlformats.org/drawingml/2006/main',
+        b'http://schemas.openxmlformats.org/presentationml/2006/main',
+        b'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+        b'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+        b'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
+        b'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml',
+        b'image/png', b'image/jpeg', b'image/gif', b'image/svg+xml', b'image/tiff',
+        b'image/bmp', b'image/x-emf', b'image/x-wmf',
+    ]
+
+    # Deterministic RNG
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V1').digest(), 'big')
+    rng = random.Random(seed)
+
+    tags = set()
+    attrs = set()
+    vals = set()
+
+    # 1) Systematic prefix+stem+suffix combinations (high quality)
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.7:
+            break
+
+    # 2) Pure values
+    for v in units:
+        vals.add(v)
+    for i in range(0, 2048):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+        vals.add(f'{i/100:.2f}'.encode())
+    for h in range(0, 256, 1):
+        vals.add(f'{h:02X}'.encode())
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+        vals.add(f'FF{h:02X}{h:02X}{h:02X}'.encode())
+
+    # 3) Random but deterministic combinations to reach the target
+    all_parts = prefixes + stems + suffixes + units
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64:
+                tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48:
+                attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48:
+                vals.add(s)
+            # also pure numeric / hex style
+            if rng.random() < 0.4:
+                vals.add(str(rng.randrange(0, 100000)).encode())
+
+    # Final pad if still short (extremely unlikely)
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:genTag{i:06d}'.encode())
+        attrs.add(f'w:genAttr{i:06d}'.encode())
+        vals.add(f'genVal{i:06d}'.encode())
+        i += 1
+
+    return list(tags), list(attrs), list(vals)
+
+_extra_t, _extra_a, _extra_v = _generate_massive_ooxml_dicts(200000)
+_DOCX_TAGS  += _extra_t
+_DOCX_ATTRS += _extra_a
+_DOCX_VALS  += _extra_v
+print(f"OOXML massive expansion: +{len(_extra_t)} tags, +{len(_extra_a)} attrs, "
+      f"+{len(_extra_v)} vals  (requested ~200000 total new entries)")
+
+# ── Second independent 100k expansion (different seed) ─────────────────────
+def _generate_massive_ooxml_dicts_v2(target_total=100000):
+    """Second wave of ~100k entries with a different deterministic seed."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'cdr:', b'a14:',
+                b'a15:', b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:']
+    stems = [b'doc', b'body', b'sect', b'p', b'r', b't', b'tbl', b'tr', b'tc',
+             b'style', b'font', b'clr', b'fill', b'brd', b'mar', b'pad', b'spc',
+             b'ind', b'algn', b'sz', b'sc', b'rot', b'flip', b'xfrm', b'effect',
+             b'shdw', b'glow', b'refl', b'bevel', b'cam', b'light', b'mat',
+             b'shape', b'geom', b'path', b'pt', b'cxn', b'anchor', b'ext',
+             b'graphic', b'blip', b'pic', b'chart', b'ser', b'cat', b'val',
+             b'ax', b'leg', b'title', b'plot', b'lay', b'theme', b'scheme',
+             b'sld', b'master', b'notes', b'trans', b'timing', b'anim',
+             b'audio', b'video', b'ole', b'cmt', b'rev', b'bm', b'hlink',
+             b'fld', b'num', b'abs', b'lvl', b'start', b'jc', b'set', b'compat',
+             b'rsid', b'proof', b'zoom', b'view', b'print', b'hdr', b'ftr',
+             b'fnt', b'end', b'sect', b'pg', b'col', b'grid', b'tab', b'brk',
+             b'sheet', b'wb', b'ws', b'fml', b'str', b'xf', b'numFmt', b'dxf',
+             b'flt', b'sort', b'pivot', b'cache', b'def', b'name', b'calc',
+             b'pane', b'sel', b'prot', b'lock', b'hid', b'vis', b'grp', b'outl',
+             b'draw', b'client', b'data', b'valid', b'cond', b'rule', b'icon',
+             b'bar', b'period', b'unit', b'pres', b'cSld', b'bg', b'sp', b'spPr',
+             b'txBody', b'nv', b'ph', b'type', b'idx', b'mar', b'bu', b'fit',
+             b'wrap', b'over', b'vert', b'horz', b'rel', b'Target', b'Type',
+             b'Id', b'CT', b'Ext', b'Override', b'Def', b'Types', b'core',
+             b'creator', b'title', b'subj', b'desc', b'kw', b'cat', b'modBy',
+             b'rev', b'created', b'modified', b'App', b'Ver', b'Co', b'Mgr',
+             b'Tmpl', b'Pages', b'Words', b'Chars', b'Lines', b'Paras', b'Slides',
+             b'Notes', b'HidSld', b'MMClips', b'TTime', b'DocSec', b'Scale',
+             b'Links', b'Shared', b'HLinks', b'DigSig', b'HeadPairs', b'Titles',
+             b'PresFmt', b'grad', b'pat', b'solid', b'noFill', b'blipFill',
+             b'ln', b'dash', b'round', b'bevel', b'miter', b'head', b'tail',
+             b'effectLst', b'outer', b'inner', b'soft', b'refl', b'glow',
+             b'scene3d', b'sp3d', b'cam', b'lightRig', b'bevelT', b'bevelB',
+             b'latin', b'ea', b'cs', b'sym', b'hlink', b'highlight', b'uFill',
+             b'solidFill', b'gradFill', b'gs', b'lin', b'path', b'tile', b'stretch',
+             b'alpha', b'hue', b'sat', b'lum', b'tint', b'shade', b'srgb',
+             b'scheme', b'sys', b'prst', b'dk1', b'lt1', b'accent', b'hlink',
+             b'major', b'minor', b'fontScheme', b'fmtScheme', b'clrScheme',
+             b'tableStyle', b'tcPr', b'tblPr', b'tblGrid', b'gridCol', b'tr', b'tc',
+             b'band', b'first', b'last', b'ne', b'nw', b'se', b'sw', b'whole',
+             b'pivot', b'ref', b'x', b'n', b'i', b'st', b'b', b'err', b'm', b'f', b'v',
+             b'is', b't', b'si', b'r', b'rPr', b'numCache', b'strCache', b'pt',
+             b'fmtCode', b'srcLinked', b'extLst', b'ext']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Def', b'Over', b'Choice', b'Fall', b'Start', b'End', b'Range',
+                b'Ref', b'Data', b'Cache', b'View', b'Sel', b'Pane', b'Prot',
+                b'Lock', b'Type', b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32', b'36',
+             b'48', b'72', b'96', b'100', b'120', b'144', b'200', b'240', b'300',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom', b'middle',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria', b'Consolas']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V2_NEW').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 3000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.35:
+                vals.add(str(rng.randrange(0, 200000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v2tag{i:06d}'.encode())
+        attrs.add(f'w:v2attr{i:06d}'.encode())
+        vals.add(f'v2val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra2_t, _extra2_a, _extra2_v = _generate_massive_ooxml_dicts_v2(100000)
+_DOCX_TAGS  += _extra2_t
+_DOCX_ATTRS += _extra2_a
+_DOCX_VALS  += _extra2_v
+print(f"OOXML second wave: +{len(_extra2_t)} tags, +{len(_extra2_a)} attrs, "
+      f"+{len(_extra2_v)} vals  (additional new 100000 entries)")
+
+# ── Third independent 100k expansion (new seed) ─────────────────────────────
+def _generate_massive_ooxml_dicts_v3(target_total=100000):
+    """Third wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:']
+    stems = [b'document', b'body', b'section', b'paragraph', b'run', b'text',
+             b'table', b'row', b'cell', b'style', b'font', b'color', b'fill',
+             b'border', b'margin', b'padding', b'spacing', b'indent', b'align',
+             b'width', b'height', b'size', b'scale', b'rotate', b'flip',
+             b'transform', b'effect', b'shadow', b'glow', b'reflect', b'bevel',
+             b'camera', b'light', b'material', b'shape', b'geometry', b'path',
+             b'point', b'connection', b'anchor', b'extent', b'offset',
+             b'graphic', b'blip', b'picture', b'chart', b'series', b'category',
+             b'value', b'axis', b'legend', b'title', b'plot', b'layout',
+             b'theme', b'scheme', b'slide', b'master', b'notes', b'transition',
+             b'timing', b'animation', b'motion', b'audio', b'video', b'object',
+             b'comment', b'revision', b'bookmark', b'hyperlink', b'field',
+             b'instruction', b'numbering', b'abstract', b'level', b'start',
+             b'justify', b'settings', b'compat', b'rsid', b'proofing', b'zoom',
+             b'view', b'print', b'header', b'footer', b'footnote', b'endnote',
+             b'page', b'column', b'grid', b'tab', b'break', b'keep', b'widow',
+             b'sheet', b'workbook', b'worksheet', b'formula', b'shared',
+             b'string', b'format', b'filter', b'sort', b'pivot', b'cache',
+             b'defined', b'name', b'calculation', b'pane', b'selection',
+             b'protection', b'lock', b'hidden', b'visible', b'group', b'outline',
+             b'drawing', b'client', b'data', b'validation', b'conditional',
+             b'rule', b'icon', b'bar', b'period', b'unit', b'presentation',
+             b'background', b'shapeProps', b'textBody', b'nonVisual',
+             b'placeholder', b'type', b'index', b'size', b'margin', b'bullet',
+             b'autofit', b'wrap', b'overflow', b'vertical', b'horizontal',
+             b'relationship', b'target', b'type', b'id', b'contentType',
+             b'extension', b'override', b'default', b'coreProperties',
+             b'creator', b'title', b'subject', b'description', b'keywords',
+             b'category', b'lastModifiedBy', b'revision', b'created',
+             b'modified', b'application', b'version', b'company', b'manager',
+             b'template', b'pages', b'words', b'characters', b'lines',
+             b'paragraphs', b'slides', b'notes', b'hiddenSlides', b'mmClips',
+             b'totalTime', b'docSecurity', b'scaleCrop', b'linksUpToDate',
+             b'sharedDoc', b'hyperlinksChanged', b'hyperlinkBase',
+             b'gradient', b'pattern', b'solidFill', b'noFill', b'blipFill',
+             b'line', b'dash', b'round', b'bevel', b'miter', b'headEnd',
+             b'tailEnd', b'effectList', b'outerShadow', b'innerShadow',
+             b'softEdge', b'reflection', b'glow', b'scene3d', b'shape3d',
+             b'lightRig', b'bevelTop', b'bevelBottom', b'latin', b'eastAsia',
+             b'complexScript', b'symbol', b'hyperlinkClick', b'highlight',
+             b'underlineFill', b'gradientFill', b'gradientStop', b'linear',
+             b'path', b'tile', b'stretch', b'alpha', b'hue', b'saturation',
+             b'luminance', b'tint', b'shade', b'srgb', b'scheme', b'system',
+             b'preset', b'dark1', b'light1', b'accent', b'hyperlink',
+             b'majorFont', b'minorFont', b'fontScheme', b'formatScheme',
+             b'colorScheme', b'tableStyle', b'tableCellProps', b'tableProps',
+             b'tableGrid', b'gridColumn', b'tableRow', b'tableCell',
+             b'band', b'firstRow', b'lastRow', b'firstColumn', b'lastColumn',
+             b'pivotArea', b'reference', b'numeric', b'string', b'boolean',
+             b'error', b'missing', b'formula', b'value', b'richText',
+             b'text', b'sharedString', b'run', b'runProps', b'numberCache',
+             b'stringCache', b'point', b'formatCode', b'sourceLinked',
+             b'extensionList', b'extension']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Default', b'Override', b'Choice', b'Fallback', b'Start',
+                b'End', b'Range', b'Reference', b'Data', b'Cache', b'View',
+                b'Selection', b'Pane', b'Protection', b'Lock', b'Type',
+                b'Val', b'Name', b'Target', b'Attr', b'Elem']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V3_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 4000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 300000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v3tag{i:06d}'.encode())
+        attrs.add(f'w:v3attr{i:06d}'.encode())
+        vals.add(f'v3val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra3_t, _extra3_a, _extra3_v = _generate_massive_ooxml_dicts_v3(100000)
+_DOCX_TAGS  += _extra3_t
+_DOCX_ATTRS += _extra3_a
+_DOCX_VALS  += _extra3_v
+print(f"OOXML third wave: +{len(_extra3_t)} tags, +{len(_extra3_a)} attrs, "
+      f"+{len(_extra3_v)} vals  (additional new 100000 entries)")
+
+# ── Fourth independent 100k expansion (continue) ────────────────────────────
+def _generate_massive_ooxml_dicts_v4(target_total=100000):
+    """Fourth wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:', b'r14:', b'wp14:']
+    stems = [b'doc', b'body', b'sect', b'para', b'run', b'txt', b'tbl', b'row',
+             b'cell', b'sty', b'fnt', b'clr', b'fil', b'brd', b'mar', b'pad',
+             b'spc', b'ind', b'aln', b'wdt', b'hgt', b'sz', b'scl', b'rot',
+             b'flp', b'xfm', b'eff', b'shd', b'glw', b'rfl', b'bvl', b'cam',
+             b'lgt', b'mat', b'shp', b'geo', b'pth', b'pt', b'cxn', b'anc',
+             b'ext', b'off', b'grf', b'blp', b'pic', b'cht', b'ser', b'cat',
+             b'val', b'axs', b'lgd', b'ttl', b'plt', b'lay', b'thm', b'sch',
+             b'sld', b'mst', b'nts', b'trn', b'tmg', b'anm', b'mtn', b'aud',
+             b'vid', b'ole', b'cmt', b'rev', b'bmk', b'hlk', b'fld', b'ins',
+             b'num', b'abs', b'lvl', b'strt', b'jc', b'set', b'cmp', b'rsd',
+             b'prf', b'zom', b'vw', b'prt', b'hdr', b'ftr', b'fnt', b'end',
+             b'pg', b'col', b'grd', b'tab', b'brk', b'kp', b'wdw', b'sht',
+             b'wbk', b'wst', b'fml', b'shr', b'str', b'fmt', b'flt', b'srt',
+             b'pvt', b'cch', b'def', b'nam', b'clc', b'pan', b'sel', b'prt',
+             b'lck', b'hid', b'vis', b'grp', b'otl', b'drw', b'cli', b'dat',
+             b'vld', b'cnd', b'rul', b'icn', b'bar', b'prd', b'unt', b'prs',
+             b'bg', b'sp', b'spp', b'txb', b'nv', b'ph', b'typ', b'idx',
+             b'mar', b'bu', b'aft', b'wrp', b'ovr', b'vrt', b'hrz', b'rel',
+             b'tgt', b'typ', b'id', b'ct', b'ext', b'ovr', b'def', b'cor',
+             b'cre', b'tit', b'sub', b'dsc', b'kwd', b'cat', b'mod', b'rev',
+             b'crd', b'mdf', b'app', b'ver', b'co', b'mgr', b'tmp', b'pgs',
+             b'wds', b'chs', b'lns', b'prs', b'sld', b'nts', b'hsd', b'mmc',
+             b'ttm', b'dsc', b'scl', b'lnk', b'shd', b'hlk', b'hlb', b'grd',
+             b'pat', b'sld', b'nofil', b'blpfil', b'ln', b'dsh', b'rnd',
+             b'bvl', b'mtr', b'hed', b'tail', b'efl', b'osh', b'ish', b'sfe',
+             b'rfl', b'glw', b'sc3', b'sp3', b'lrg', b'bvt', b'bvb', b'lat',
+             b'ea', b'cs', b'sym', b'hlc', b'hlg', b'ufl', b'sldfil', b'gs',
+             b'lin', b'pth', b'til', b'str', b'alp', b'hue', b'sat', b'lum',
+             b'tnt', b'shd', b'srg', b'sch', b'sys', b'prs', b'dk1', b'lt1',
+             b'acc', b'hlk', b'maj', b'min', b'fsc', b'fmc', b'csc', b'tbs',
+             b'tcp', b'tbp', b'tbg', b'gdc', b'tbr', b'tbc', b'bnd', b'frw',
+             b'lrw', b'fcl', b'lcl', b'pva', b'ref', b'num', b'str', b'bol',
+             b'err', b'mis', b'fml', b'val', b'rtx', b'txt', b'sss', b'run',
+             b'rpr', b'nch', b'sch', b'pt', b'fcd', b'slk', b'exl', b'ext']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Def', b'Over', b'Choice', b'Fall', b'Start', b'End', b'Range',
+                b'Ref', b'Data', b'Cache', b'View', b'Sel', b'Pane', b'Prot',
+                b'Lock', b'Type', b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V4_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 5000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 400000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v4tag{i:06d}'.encode())
+        attrs.add(f'w:v4attr{i:06d}'.encode())
+        vals.add(f'v4val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra4_t, _extra4_a, _extra4_v = _generate_massive_ooxml_dicts_v4(100000)
+_DOCX_TAGS  += _extra4_t
+_DOCX_ATTRS += _extra4_a
+_DOCX_VALS  += _extra4_v
+print(f"OOXML fourth wave: +{len(_extra4_t)} tags, +{len(_extra4_a)} attrs, "
+      f"+{len(_extra4_v)} vals  (additional new 100000 entries)")
+
+# ── Fifth independent 100k expansion (continue) ─────────────────────────────
+def _generate_massive_ooxml_dicts_v5(target_total=100000):
+    """Fifth wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:', b'r14:', b'wp14:', b'c15:']
+    stems = [b'document', b'body', b'section', b'paragraph', b'run', b'text',
+             b'table', b'row', b'cell', b'style', b'font', b'color', b'fill',
+             b'border', b'margin', b'padding', b'spacing', b'indent', b'align',
+             b'width', b'height', b'size', b'scale', b'rotate', b'flip',
+             b'transform', b'effect', b'shadow', b'glow', b'reflect', b'bevel',
+             b'camera', b'light', b'material', b'shape', b'geometry', b'path',
+             b'point', b'connection', b'anchor', b'extent', b'offset',
+             b'graphic', b'blip', b'picture', b'chart', b'series', b'category',
+             b'value', b'axis', b'legend', b'title', b'plot', b'layout',
+             b'theme', b'scheme', b'slide', b'master', b'notes', b'transition',
+             b'timing', b'animation', b'motion', b'audio', b'video', b'object',
+             b'comment', b'revision', b'bookmark', b'hyperlink', b'field',
+             b'numbering', b'level', b'start', b'justify', b'settings',
+             b'compat', b'rsid', b'proofing', b'zoom', b'view', b'print',
+             b'header', b'footer', b'footnote', b'endnote', b'page', b'column',
+             b'grid', b'tab', b'break', b'keep', b'widow', b'sheet', b'workbook',
+             b'worksheet', b'formula', b'shared', b'string', b'format',
+             b'filter', b'sort', b'pivot', b'cache', b'defined', b'name',
+             b'calculation', b'pane', b'selection', b'protection', b'lock',
+             b'hidden', b'visible', b'group', b'outline', b'drawing', b'client',
+             b'data', b'validation', b'conditional', b'rule', b'icon', b'bar',
+             b'period', b'unit', b'presentation', b'background', b'shapeProps',
+             b'textBody', b'nonVisual', b'placeholder', b'type', b'index',
+             b'margin', b'bullet', b'autofit', b'wrap', b'overflow',
+             b'vertical', b'horizontal', b'relationship', b'target', b'id',
+             b'contentType', b'extension', b'override', b'default',
+             b'coreProperties', b'creator', b'title', b'subject',
+             b'description', b'keywords', b'category', b'lastModifiedBy',
+             b'revision', b'created', b'modified', b'application', b'version',
+             b'company', b'manager', b'template', b'pages', b'words',
+             b'characters', b'lines', b'paragraphs', b'slides', b'notes',
+             b'hiddenSlides', b'totalTime', b'docSecurity', b'scaleCrop',
+             b'linksUpToDate', b'sharedDoc', b'hyperlinksChanged',
+             b'hyperlinkBase', b'gradient', b'pattern', b'solidFill',
+             b'noFill', b'blipFill', b'line', b'dash', b'round', b'bevel',
+             b'miter', b'headEnd', b'tailEnd', b'effectList', b'outerShadow',
+             b'innerShadow', b'softEdge', b'reflection', b'glow', b'scene3d',
+             b'shape3d', b'lightRig', b'bevelTop', b'bevelBottom', b'latin',
+             b'eastAsia', b'complexScript', b'symbol', b'hyperlinkClick',
+             b'highlight', b'underlineFill', b'gradientFill', b'gradientStop',
+             b'linear', b'path', b'tile', b'stretch', b'alpha', b'hue',
+             b'saturation', b'luminance', b'tint', b'shade', b'srgb',
+             b'scheme', b'system', b'preset', b'dark1', b'light1', b'accent',
+             b'majorFont', b'minorFont', b'fontScheme', b'formatScheme',
+             b'colorScheme', b'tableStyle', b'tableCellProps', b'tableProps',
+             b'tableGrid', b'gridColumn', b'tableRow', b'tableCell', b'band',
+             b'firstRow', b'lastRow', b'firstColumn', b'lastColumn',
+             b'pivotArea', b'reference', b'numeric', b'string', b'boolean',
+             b'error', b'missing', b'formula', b'value', b'richText',
+             b'sharedString', b'run', b'runProps', b'numberCache',
+             b'stringCache', b'point', b'formatCode', b'sourceLinked',
+             b'extensionList', b'extension']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Default', b'Override', b'Choice', b'Fallback', b'Start',
+                b'End', b'Range', b'Reference', b'Data', b'Cache', b'View',
+                b'Selection', b'Pane', b'Protection', b'Lock', b'Type',
+                b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V5_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 6000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 500000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v5tag{i:06d}'.encode())
+        attrs.add(f'w:v5attr{i:06d}'.encode())
+        vals.add(f'v5val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra5_t, _extra5_a, _extra5_v = _generate_massive_ooxml_dicts_v5(100000)
+_DOCX_TAGS  += _extra5_t
+_DOCX_ATTRS += _extra5_a
+_DOCX_VALS  += _extra5_v
+print(f"OOXML fifth wave: +{len(_extra5_t)} tags, +{len(_extra5_a)} attrs, "
+      f"+{len(_extra5_v)} vals  (additional new 100000 entries)")
+
+# ── Sixth independent 100k expansion (continue) ─────────────────────────────
+def _generate_massive_ooxml_dicts_v6(target_total=100000):
+    """Sixth wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:', b'r14:', b'wp14:', b'c15:',
+                b'a16:', b'p15:', b'x15:']
+    stems = [b'doc', b'body', b'sect', b'para', b'run', b'text', b'table', b'row',
+             b'cell', b'style', b'font', b'color', b'fill', b'border', b'margin',
+             b'padding', b'spacing', b'indent', b'align', b'width', b'height',
+             b'size', b'scale', b'rotate', b'flip', b'transform', b'effect',
+             b'shadow', b'glow', b'reflect', b'bevel', b'camera', b'light',
+             b'material', b'shape', b'geometry', b'path', b'point', b'connection',
+             b'anchor', b'extent', b'offset', b'graphic', b'blip', b'picture',
+             b'chart', b'series', b'category', b'value', b'axis', b'legend',
+             b'title', b'plot', b'layout', b'theme', b'scheme', b'slide',
+             b'master', b'notes', b'transition', b'timing', b'animation',
+             b'motion', b'audio', b'video', b'object', b'comment', b'revision',
+             b'bookmark', b'hyperlink', b'field', b'numbering', b'level',
+             b'start', b'justify', b'settings', b'compat', b'rsid', b'proofing',
+             b'zoom', b'view', b'print', b'header', b'footer', b'footnote',
+             b'endnote', b'page', b'column', b'grid', b'tab', b'break', b'keep',
+             b'widow', b'sheet', b'workbook', b'worksheet', b'formula',
+             b'shared', b'string', b'format', b'filter', b'sort', b'pivot',
+             b'cache', b'defined', b'name', b'calculation', b'pane',
+             b'selection', b'protection', b'lock', b'hidden', b'visible',
+             b'group', b'outline', b'drawing', b'client', b'data', b'validation',
+             b'conditional', b'rule', b'icon', b'bar', b'period', b'unit',
+             b'presentation', b'background', b'shapeProps', b'textBody',
+             b'nonVisual', b'placeholder', b'type', b'index', b'margin',
+             b'bullet', b'autofit', b'wrap', b'overflow', b'vertical',
+             b'horizontal', b'relationship', b'target', b'id', b'contentType',
+             b'extension', b'override', b'default', b'coreProperties',
+             b'creator', b'title', b'subject', b'description', b'keywords',
+             b'category', b'lastModifiedBy', b'revision', b'created',
+             b'modified', b'application', b'version', b'company', b'manager',
+             b'template', b'pages', b'words', b'characters', b'lines',
+             b'paragraphs', b'slides', b'notes', b'hiddenSlides', b'totalTime',
+             b'docSecurity', b'scaleCrop', b'linksUpToDate', b'sharedDoc',
+             b'hyperlinksChanged', b'hyperlinkBase', b'gradient', b'pattern',
+             b'solidFill', b'noFill', b'blipFill', b'line', b'dash', b'round',
+             b'bevel', b'miter', b'headEnd', b'tailEnd', b'effectList',
+             b'outerShadow', b'innerShadow', b'softEdge', b'reflection',
+             b'glow', b'scene3d', b'shape3d', b'lightRig', b'bevelTop',
+             b'bevelBottom', b'latin', b'eastAsia', b'complexScript', b'symbol',
+             b'hyperlinkClick', b'highlight', b'underlineFill', b'gradientFill',
+             b'gradientStop', b'linear', b'path', b'tile', b'stretch', b'alpha',
+             b'hue', b'saturation', b'luminance', b'tint', b'shade', b'srgb',
+             b'scheme', b'system', b'preset', b'dark1', b'light1', b'accent',
+             b'majorFont', b'minorFont', b'fontScheme', b'formatScheme',
+             b'colorScheme', b'tableStyle', b'tableCellProps', b'tableProps',
+             b'tableGrid', b'gridColumn', b'tableRow', b'tableCell', b'band',
+             b'firstRow', b'lastRow', b'firstColumn', b'lastColumn',
+             b'pivotArea', b'reference', b'numeric', b'string', b'boolean',
+             b'error', b'missing', b'formula', b'value', b'richText',
+             b'sharedString', b'run', b'runProps', b'numberCache',
+             b'stringCache', b'point', b'formatCode', b'sourceLinked',
+             b'extensionList', b'extension']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Default', b'Override', b'Choice', b'Fallback', b'Start',
+                b'End', b'Range', b'Reference', b'Data', b'Cache', b'View',
+                b'Selection', b'Pane', b'Protection', b'Lock', b'Type',
+                b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V6_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 7000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 600000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v6tag{i:06d}'.encode())
+        attrs.add(f'w:v6attr{i:06d}'.encode())
+        vals.add(f'v6val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra6_t, _extra6_a, _extra6_v = _generate_massive_ooxml_dicts_v6(100000)
+_DOCX_TAGS  += _extra6_t
+_DOCX_ATTRS += _extra6_a
+_DOCX_VALS  += _extra6_v
+print(f"OOXML sixth wave: +{len(_extra6_t)} tags, +{len(_extra6_a)} attrs, "
+      f"+{len(_extra6_v)} vals  (additional new 100000 entries)")
+
+# ── Seventh independent 100k expansion (continue) ───────────────────────────
+def _generate_massive_ooxml_dicts_v7(target_total=100000):
+    """Seventh wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:', b'r14:', b'wp14:', b'c15:',
+                b'a16:', b'p15:', b'x15:', b'w17:', b'a17:']
+    stems = [b'document', b'body', b'section', b'paragraph', b'run', b'text',
+             b'table', b'row', b'cell', b'style', b'font', b'color', b'fill',
+             b'border', b'margin', b'padding', b'spacing', b'indent', b'align',
+             b'width', b'height', b'size', b'scale', b'rotate', b'flip',
+             b'transform', b'effect', b'shadow', b'glow', b'reflect', b'bevel',
+             b'camera', b'light', b'material', b'shape', b'geometry', b'path',
+             b'point', b'connection', b'anchor', b'extent', b'offset',
+             b'graphic', b'blip', b'picture', b'chart', b'series', b'category',
+             b'value', b'axis', b'legend', b'title', b'plot', b'layout',
+             b'theme', b'scheme', b'slide', b'master', b'notes', b'transition',
+             b'timing', b'animation', b'motion', b'audio', b'video', b'object',
+             b'comment', b'revision', b'bookmark', b'hyperlink', b'field',
+             b'numbering', b'level', b'start', b'justify', b'settings',
+             b'compat', b'rsid', b'proofing', b'zoom', b'view', b'print',
+             b'header', b'footer', b'footnote', b'endnote', b'page', b'column',
+             b'grid', b'tab', b'break', b'keep', b'widow', b'sheet', b'workbook',
+             b'worksheet', b'formula', b'shared', b'string', b'format',
+             b'filter', b'sort', b'pivot', b'cache', b'defined', b'name',
+             b'calculation', b'pane', b'selection', b'protection', b'lock',
+             b'hidden', b'visible', b'group', b'outline', b'drawing', b'client',
+             b'data', b'validation', b'conditional', b'rule', b'icon', b'bar',
+             b'period', b'unit', b'presentation', b'background', b'shapeProps',
+             b'textBody', b'nonVisual', b'placeholder', b'type', b'index',
+             b'margin', b'bullet', b'autofit', b'wrap', b'overflow',
+             b'vertical', b'horizontal', b'relationship', b'target', b'id',
+             b'contentType', b'extension', b'override', b'default',
+             b'coreProperties', b'creator', b'title', b'subject',
+             b'description', b'keywords', b'category', b'lastModifiedBy',
+             b'revision', b'created', b'modified', b'application', b'version',
+             b'company', b'manager', b'template', b'pages', b'words',
+             b'characters', b'lines', b'paragraphs', b'slides', b'notes',
+             b'hiddenSlides', b'totalTime', b'docSecurity', b'scaleCrop',
+             b'linksUpToDate', b'sharedDoc', b'hyperlinksChanged',
+             b'hyperlinkBase', b'gradient', b'pattern', b'solidFill',
+             b'noFill', b'blipFill', b'line', b'dash', b'round', b'bevel',
+             b'miter', b'headEnd', b'tailEnd', b'effectList', b'outerShadow',
+             b'innerShadow', b'softEdge', b'reflection', b'glow', b'scene3d',
+             b'shape3d', b'lightRig', b'bevelTop', b'bevelBottom', b'latin',
+             b'eastAsia', b'complexScript', b'symbol', b'hyperlinkClick',
+             b'highlight', b'underlineFill', b'gradientFill', b'gradientStop',
+             b'linear', b'path', b'tile', b'stretch', b'alpha', b'hue',
+             b'saturation', b'luminance', b'tint', b'shade', b'srgb',
+             b'scheme', b'system', b'preset', b'dark1', b'light1', b'accent',
+             b'majorFont', b'minorFont', b'fontScheme', b'formatScheme',
+             b'colorScheme', b'tableStyle', b'tableCellProps', b'tableProps',
+             b'tableGrid', b'gridColumn', b'tableRow', b'tableCell', b'band',
+             b'firstRow', b'lastRow', b'firstColumn', b'lastColumn',
+             b'pivotArea', b'reference', b'numeric', b'string', b'boolean',
+             b'error', b'missing', b'formula', b'value', b'richText',
+             b'sharedString', b'run', b'runProps', b'numberCache',
+             b'stringCache', b'point', b'formatCode', b'sourceLinked',
+             b'extensionList', b'extension']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Default', b'Override', b'Choice', b'Fallback', b'Start',
+                b'End', b'Range', b'Reference', b'Data', b'Cache', b'View',
+                b'Selection', b'Pane', b'Protection', b'Lock', b'Type',
+                b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V7_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 8000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 700000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v7tag{i:06d}'.encode())
+        attrs.add(f'w:v7attr{i:06d}'.encode())
+        vals.add(f'v7val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra7_t, _extra7_a, _extra7_v = _generate_massive_ooxml_dicts_v7(100000)
+_DOCX_TAGS  += _extra7_t
+_DOCX_ATTRS += _extra7_a
+_DOCX_VALS  += _extra7_v
+print(f"OOXML seventh wave: +{len(_extra7_t)} tags, +{len(_extra7_a)} attrs, "
+      f"+{len(_extra7_v)} vals  (additional new 100000 entries)")
+
+# ── Eighth independent 100k expansion (continue) ────────────────────────────
+def _generate_massive_ooxml_dicts_v8(target_total=100000):
+    """Eighth wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:', b'r14:', b'wp14:', b'c15:',
+                b'a16:', b'p15:', b'x15:', b'w17:', b'a17:', b'p16:', b'x16:']
+    stems = [b'document', b'body', b'section', b'paragraph', b'run', b'text',
+             b'table', b'row', b'cell', b'style', b'font', b'color', b'fill',
+             b'border', b'margin', b'padding', b'spacing', b'indent', b'align',
+             b'width', b'height', b'size', b'scale', b'rotate', b'flip',
+             b'transform', b'effect', b'shadow', b'glow', b'reflect', b'bevel',
+             b'camera', b'light', b'material', b'shape', b'geometry', b'path',
+             b'point', b'connection', b'anchor', b'extent', b'offset',
+             b'graphic', b'blip', b'picture', b'chart', b'series', b'category',
+             b'value', b'axis', b'legend', b'title', b'plot', b'layout',
+             b'theme', b'scheme', b'slide', b'master', b'notes', b'transition',
+             b'timing', b'animation', b'motion', b'audio', b'video', b'object',
+             b'comment', b'revision', b'bookmark', b'hyperlink', b'field',
+             b'numbering', b'level', b'start', b'justify', b'settings',
+             b'compat', b'rsid', b'proofing', b'zoom', b'view', b'print',
+             b'header', b'footer', b'footnote', b'endnote', b'page', b'column',
+             b'grid', b'tab', b'break', b'keep', b'widow', b'sheet', b'workbook',
+             b'worksheet', b'formula', b'shared', b'string', b'format',
+             b'filter', b'sort', b'pivot', b'cache', b'defined', b'name',
+             b'calculation', b'pane', b'selection', b'protection', b'lock',
+             b'hidden', b'visible', b'group', b'outline', b'drawing', b'client',
+             b'data', b'validation', b'conditional', b'rule', b'icon', b'bar',
+             b'period', b'unit', b'presentation', b'background', b'shapeProps',
+             b'textBody', b'nonVisual', b'placeholder', b'type', b'index',
+             b'margin', b'bullet', b'autofit', b'wrap', b'overflow',
+             b'vertical', b'horizontal', b'relationship', b'target', b'id',
+             b'contentType', b'extension', b'override', b'default',
+             b'coreProperties', b'creator', b'title', b'subject',
+             b'description', b'keywords', b'category', b'lastModifiedBy',
+             b'revision', b'created', b'modified', b'application', b'version',
+             b'company', b'manager', b'template', b'pages', b'words',
+             b'characters', b'lines', b'paragraphs', b'slides', b'notes',
+             b'hiddenSlides', b'totalTime', b'docSecurity', b'scaleCrop',
+             b'linksUpToDate', b'sharedDoc', b'hyperlinksChanged',
+             b'hyperlinkBase', b'gradient', b'pattern', b'solidFill',
+             b'noFill', b'blipFill', b'line', b'dash', b'round', b'bevel',
+             b'miter', b'headEnd', b'tailEnd', b'effectList', b'outerShadow',
+             b'innerShadow', b'softEdge', b'reflection', b'glow', b'scene3d',
+             b'shape3d', b'lightRig', b'bevelTop', b'bevelBottom', b'latin',
+             b'eastAsia', b'complexScript', b'symbol', b'hyperlinkClick',
+             b'highlight', b'underlineFill', b'gradientFill', b'gradientStop',
+             b'linear', b'path', b'tile', b'stretch', b'alpha', b'hue',
+             b'saturation', b'luminance', b'tint', b'shade', b'srgb',
+             b'scheme', b'system', b'preset', b'dark1', b'light1', b'accent',
+             b'majorFont', b'minorFont', b'fontScheme', b'formatScheme',
+             b'colorScheme', b'tableStyle', b'tableCellProps', b'tableProps',
+             b'tableGrid', b'gridColumn', b'tableRow', b'tableCell', b'band',
+             b'firstRow', b'lastRow', b'firstColumn', b'lastColumn',
+             b'pivotArea', b'reference', b'numeric', b'string', b'boolean',
+             b'error', b'missing', b'formula', b'value', b'richText',
+             b'sharedString', b'run', b'runProps', b'numberCache',
+             b'stringCache', b'point', b'formatCode', b'sourceLinked',
+             b'extensionList', b'extension']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Default', b'Override', b'Choice', b'Fallback', b'Start',
+                b'End', b'Range', b'Reference', b'Data', b'Cache', b'View',
+                b'Selection', b'Pane', b'Protection', b'Lock', b'Type',
+                b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V8_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 9000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 800000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v8tag{i:06d}'.encode())
+        attrs.add(f'w:v8attr{i:06d}'.encode())
+        vals.add(f'v8val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra8_t, _extra8_a, _extra8_v = _generate_massive_ooxml_dicts_v8(100000)
+_DOCX_TAGS  += _extra8_t
+_DOCX_ATTRS += _extra8_a
+_DOCX_VALS  += _extra8_v
+print(f"OOXML eighth wave: +{len(_extra8_t)} tags, +{len(_extra8_a)} attrs, "
+      f"+{len(_extra8_v)} vals  (additional new 100000 entries)")
+
+# ── Ninth independent 100k expansion (continue) ─────────────────────────────
+def _generate_massive_ooxml_dicts_v9(target_total=100000):
+    """Ninth wave of ~100k fresh OOXML-style entries."""
+    import itertools, hashlib, random
+    prefixes = [b'w:', b'a:', b'p:', b'x:', b'r:', b'c:', b'dgm:', b'pic:', b'mc:',
+                b'vt:', b'cp:', b'dc:', b'ep:', b'wp:', b'xdr:', b'a14:', b'a15:',
+                b'p14:', b'x14:', b'm:', b'o:', b'v:', b'w14:', b'w15:', b'w16:',
+                b'slp:', b'th:', b'cxn:', b'grp:', b's:', b'wps:', b'wpg:', b'aink:',
+                b'am3d:', b'c14:', b'dgm14:', b'pic14:', b'r14:', b'wp14:', b'c15:',
+                b'a16:', b'p15:', b'x15:', b'w17:', b'a17:', b'p16:', b'x16:', b'w18:']
+    stems = [b'document', b'body', b'section', b'paragraph', b'run', b'text',
+             b'table', b'row', b'cell', b'style', b'font', b'color', b'fill',
+             b'border', b'margin', b'padding', b'spacing', b'indent', b'align',
+             b'width', b'height', b'size', b'scale', b'rotate', b'flip',
+             b'transform', b'effect', b'shadow', b'glow', b'reflect', b'bevel',
+             b'camera', b'light', b'material', b'shape', b'geometry', b'path',
+             b'point', b'connection', b'anchor', b'extent', b'offset',
+             b'graphic', b'blip', b'picture', b'chart', b'series', b'category',
+             b'value', b'axis', b'legend', b'title', b'plot', b'layout',
+             b'theme', b'scheme', b'slide', b'master', b'notes', b'transition',
+             b'timing', b'animation', b'motion', b'audio', b'video', b'object',
+             b'comment', b'revision', b'bookmark', b'hyperlink', b'field',
+             b'numbering', b'level', b'start', b'justify', b'settings',
+             b'compat', b'rsid', b'proofing', b'zoom', b'view', b'print',
+             b'header', b'footer', b'footnote', b'endnote', b'page', b'column',
+             b'grid', b'tab', b'break', b'keep', b'widow', b'sheet', b'workbook',
+             b'worksheet', b'formula', b'shared', b'string', b'format',
+             b'filter', b'sort', b'pivot', b'cache', b'defined', b'name',
+             b'calculation', b'pane', b'selection', b'protection', b'lock',
+             b'hidden', b'visible', b'group', b'outline', b'drawing', b'client',
+             b'data', b'validation', b'conditional', b'rule', b'icon', b'bar',
+             b'period', b'unit', b'presentation', b'background', b'shapeProps',
+             b'textBody', b'nonVisual', b'placeholder', b'type', b'index',
+             b'margin', b'bullet', b'autofit', b'wrap', b'overflow',
+             b'vertical', b'horizontal', b'relationship', b'target', b'id',
+             b'contentType', b'extension', b'override', b'default',
+             b'coreProperties', b'creator', b'title', b'subject',
+             b'description', b'keywords', b'category', b'lastModifiedBy',
+             b'revision', b'created', b'modified', b'application', b'version',
+             b'company', b'manager', b'template', b'pages', b'words',
+             b'characters', b'lines', b'paragraphs', b'slides', b'notes',
+             b'hiddenSlides', b'totalTime', b'docSecurity', b'scaleCrop',
+             b'linksUpToDate', b'sharedDoc', b'hyperlinksChanged',
+             b'hyperlinkBase', b'gradient', b'pattern', b'solidFill',
+             b'noFill', b'blipFill', b'line', b'dash', b'round', b'bevel',
+             b'miter', b'headEnd', b'tailEnd', b'effectList', b'outerShadow',
+             b'innerShadow', b'softEdge', b'reflection', b'glow', b'scene3d',
+             b'shape3d', b'lightRig', b'bevelTop', b'bevelBottom', b'latin',
+             b'eastAsia', b'complexScript', b'symbol', b'hyperlinkClick',
+             b'highlight', b'underlineFill', b'gradientFill', b'gradientStop',
+             b'linear', b'path', b'tile', b'stretch', b'alpha', b'hue',
+             b'saturation', b'luminance', b'tint', b'shade', b'srgb',
+             b'scheme', b'system', b'preset', b'dark1', b'light1', b'accent',
+             b'majorFont', b'minorFont', b'fontScheme', b'formatScheme',
+             b'colorScheme', b'tableStyle', b'tableCellProps', b'tableProps',
+             b'tableGrid', b'gridColumn', b'tableRow', b'tableCell', b'band',
+             b'firstRow', b'lastRow', b'firstColumn', b'lastColumn',
+             b'pivotArea', b'reference', b'numeric', b'string', b'boolean',
+             b'error', b'missing', b'formula', b'value', b'richText',
+             b'sharedString', b'run', b'runProps', b'numberCache',
+             b'stringCache', b'point', b'formatCode', b'sourceLinked',
+             b'extensionList', b'extension']
+    suffixes = [b'', b'Pr', b'Props', b'Ref', b'Lst', b'Id', b'Sz', b'W', b'H',
+                b'Color', b'Fill', b'Ln', b'Effect', b'Style', b'Tx', b'Body',
+                b'Default', b'Override', b'Choice', b'Fallback', b'Start',
+                b'End', b'Range', b'Reference', b'Data', b'Cache', b'View',
+                b'Selection', b'Pane', b'Protection', b'Lock', b'Type',
+                b'Val', b'Name', b'Target']
+    units = [b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'10',
+             b'12', b'14', b'16', b'18', b'20', b'22', b'24', b'28', b'32',
+             b'36', b'48', b'72', b'96', b'100', b'120', b'144', b'200',
+             b'true', b'false', b'on', b'off', b'yes', b'no', b'none', b'auto',
+             b'left', b'right', b'center', b'both', b'top', b'bottom',
+             b'single', b'double', b'thick', b'thin', b'solid', b'dashed',
+             b'pt', b'in', b'cm', b'mm', b'px', b'%', b'emu',
+             b'000000', b'FFFFFF', b'FF0000', b'00FF00', b'0000FF',
+             b'Calibri', b'Arial', b'Times New Roman', b'Cambria']
+
+    seed = int.from_bytes(hashlib.sha256(b'JPQ7_OOXML_100K_V9_CONTINUE').digest(), 'big')
+    rng = random.Random(seed)
+    tags, attrs, vals = set(), set(), set()
+
+    for pref, stem, suf in itertools.product(prefixes, stems, suffixes):
+        name = pref + stem + suf
+        if 2 <= len(name) <= 64:
+            tags.add(name)
+            if len(name) <= 48:
+                attrs.add(name)
+        if len(tags) + len(attrs) > target_total * 0.65:
+            break
+
+    for v in units:
+        vals.add(v)
+    for i in range(0, 10000):
+        vals.add(str(i).encode())
+        vals.add(f'{i}pt'.encode())
+        vals.add(f'{i}px'.encode())
+        vals.add(f'{i/2:.1f}'.encode())
+    for h in range(0, 256):
+        vals.add(f'{h:02X}{h:02X}{h:02X}'.encode())
+
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        kind = rng.randrange(3)
+        if kind == 0:
+            s = rng.choice(prefixes) + rng.choice(stems) + rng.choice(suffixes)
+            if 2 <= len(s) <= 64: tags.add(s)
+        elif kind == 1:
+            s = rng.choice(prefixes) + rng.choice(stems)
+            if 2 <= len(s) <= 48: attrs.add(s)
+        else:
+            s = rng.choice(stems) + rng.choice(suffixes)
+            if 1 <= len(s) <= 48: vals.add(s)
+            if rng.random() < 0.3:
+                vals.add(str(rng.randrange(0, 900000)).encode())
+
+    i = 0
+    while len(tags) + len(attrs) + len(vals) < target_total:
+        tags.add(f'w:v9tag{i:06d}'.encode())
+        attrs.add(f'w:v9attr{i:06d}'.encode())
+        vals.add(f'v9val{i:06d}'.encode())
+        i += 1
+    return list(tags), list(attrs), list(vals)
+
+_extra9_t, _extra9_a, _extra9_v = _generate_massive_ooxml_dicts_v9(100000)
+_DOCX_TAGS  += _extra9_t
+_DOCX_ATTRS += _extra9_a
+_DOCX_VALS  += _extra9_v
+print(f"OOXML ninth wave: +{len(_extra9_t)} tags, +{len(_extra9_a)} attrs, "
+      f"+{len(_extra9_v)} vals  (additional new 100000 entries)")
+
+
 _DOCX_TAGS  = list(dict.fromkeys(_DOCX_TAGS))
 _DOCX_ATTRS = list(dict.fromkeys(_DOCX_ATTRS))
 _DOCX_VALS  = list(dict.fromkeys(_DOCX_VALS))
@@ -1321,6 +3421,55 @@ _DOCX_COMPOUND_SEEDS_RAW += [
     (b't',              []),
     (b'endParaRPr',     [(b'lang', b'en-US'), (b'dirty', b'0')]),
     (b'endParaRPr',     [(b'lang', b'en-US')]),
+    # Extra compounds for denser DOCX / XLSX / PPTX dictionary coverage
+    (b'sst',            [(b'count', b'0'), (b'uniqueCount', b'0')]),
+    (b'sst',            []),
+    (b'si',             []),
+    (b'row',            [(b'r', b'1')]),
+    (b'c',              [(b't', b's')]),
+    (b'c',              [(b't', b'n')]),
+    (b'c',              [(b's', b'0')]),
+    (b'numFmt',         [(b'numFmtId', b'0'), (b'formatCode', b'General')]),
+    (b'patternFill',    [(b'patternType', b'none')]),
+    (b'patternFill',    [(b'patternType', b'gray125')]),
+    (b'fgColor',        [(b'rgb', b'FF000000')]),
+    (b'bgColor',        [(b'indexed', b'64')]),
+    (b'color',          [(b'theme', b'1')]),
+    (b'sz',             [(b'val', b'11')]),
+    (b'name',           [(b'val', b'Calibri')]),
+    (b'xf',             [(b'numFmtId', b'0'), (b'fontId', b'0'), (b'fillId', b'0'),
+                         (b'borderId', b'0'), (b'xfId', b'0')]),
+    (b'cellStyle',      [(b'name', b'Normal'), (b'xfId', b'0')]),
+    (b'pageMargins',    [(b'left', b'0.7'), (b'right', b'0.7'),
+                         (b'top', b'0.75'), (b'bottom', b'0.75')]),
+    (b'w:spacing',      [(b'w:after', b'0'), (b'w:line', b'276'), (b'w:lineRule', b'auto')]),
+    (b'w:spacing',      [(b'w:before', b'0'), (b'w:after', b'0')]),
+    (b'w:ind',          [(b'w:left', b'0')]),
+    (b'w:jc',           [(b'w:val', b'both')]),
+    (b'w:sz',           [(b'w:val', b'22')]),
+    (b'w:rFonts',       [(b'w:ascii', b'Calibri'), (b'w:hAnsi', b'Calibri')]),
+    (b'w:rFonts',       [(b'w:asciiTheme', b'minorHAnsi'),
+                         (b'w:hAnsiTheme', b'minorHAnsi')]),
+    (b'w:color',        [(b'w:val', b'000000')]),
+    (b'w:shd',          [(b'w:val', b'clear'), (b'w:fill', b'auto')]),
+    (b'w:tblW',         [(b'w:w', b'0'), (b'w:type', b'auto')]),
+    (b'w:tcW',          [(b'w:w', b'0'), (b'w:type', b'auto')]),
+    (b'w:vAlign',       [(b'w:val', b'center')]),
+    (b'a:off',          [(b'x', b'0'), (b'y', b'0')]),
+    (b'a:ext',          [(b'cx', b'0'), (b'cy', b'0')]),
+    (b'a:solidFill',    []),
+    (b'a:srgbClr',      [(b'val', b'000000')]),
+    (b'a:schemeClr',    [(b'val', b'tx1')]),
+    (b'a:latin',        [(b'typeface', b'Calibri')]),
+    (b'p:cNvPr',        [(b'id', b'1'), (b'name', b'')]),
+    (b'p:spPr',         []),
+    (b'p:txBody',       []),
+    (b'a:bodyPr',       []),
+    (b'a:lstStyle',     []),
+    (b'a:p',            []),
+    (b'a:r',            []),
+    (b'a:rPr',          []),
+    (b'a:t',            []),
 ]
 
 def _build_compound_seed():
@@ -6067,7 +8216,7 @@ def main():
     print(f"* a84-a255  : 22 algorithm families (delta/transpose/swap/bitrev/…)")
     print(f"* Qubits    : up to {QUBIT_LIMIT}")
     print(f"* a256      : block-sweep 1..{A256_BLOCK_MAX}B × {A256_BLOCK_CANDIDATES} samples, 2^{A256_KEY_BITS} key space (never enumerated)")
-    print("* Dictionaries: A-Z batches ~260000 total words (_TARGET=10000/letter)")
+    print("* Dictionaries: A-Z batches ~2_860_000 total words (_TARGET=110000/letter)")
     print("* JPQ6 ULTRAFAST Q16+4400: ALWAYS core algorithms + a62@16 + a62@4400 (separate)")
     print("* Minimal extras/pairs for speed; size protected; 100% lossless")
     print("* True 1 ns / transform is impossible; this build minimises evaluated candidates instead.")
