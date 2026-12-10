@@ -8223,14 +8223,14 @@ class Compressor:
 
     def verify_single(self, data, t):
         try:
-            if t == 256 and self._is_huge_a256(): return True
+            # ALWAYS LOSSLESS: never skip verification, including transform 256.
             tr = self.fwd[t](data)
             return self.rev[t](tr) == data
         except Exception: return False
 
     def verify_pair(self, data, a, b):
         try:
-            if self._is_huge_a256() and (a == 256 or b == 256): return True
+            # ALWAYS LOSSLESS: pairs containing transform 256 are verified too.
             ta = self.fwd[a](data); tr = self.fwd[b](ta)
             return self.rev[a](self.rev[b](tr)) == data
         except Exception: return False
@@ -8498,6 +8498,19 @@ class Compressor:
         final_label = label
         final_kind = kind
         final_ident = ident
+
+        # ALWAYS LOSSLESS: verify the exact bytes about to be written.
+        # If anything is wrong, fall back to a1 (identity) + best raw backend.
+        try:
+            _check = self.decode_blob(final_blob, final_kind, final_ident)
+        except Exception:
+            _check = None
+        if _check != data:
+            final_blob = self.cback(data)
+            final_label = "a1 identity raw-safe fallback"
+            final_kind, final_ident = "a", 1
+            out = infile + _ext_for(final_kind, final_ident)
+            print("  WARNING: winner failed final decode; using identity fallback.")
 
         self._write(out, final_blob)
         print(f"\n  >>> BEST SIZE SAVED: {out}  ({len(final_blob):,} bytes) <<<")
@@ -8939,6 +8952,56 @@ def jpq8_save_pair_table(filename=JPQ8_PAIR_TABLE_FILE):
     return filename
 
 
+# ── Verified lossless envelope ─────────────────────────────────────────────
+# Adds a fixed 45-byte header so every decompression can prove it restored
+# the exact original: magic + original length + SHA-256(original).
+JPQ8_ENVELOPE_MAGIC = b"JPQ8V\x01"
+JPQ8_ENVELOPE_HEADER = len(JPQ8_ENVELOPE_MAGIC) + 8 + 32
+
+def lossless_pack(blob, original):
+    return (JPQ8_ENVELOPE_MAGIC
+            + len(original).to_bytes(8, "big")
+            + hashlib.sha256(original).digest()
+            + blob)
+
+def lossless_unpack(blob):
+    if not blob.startswith(JPQ8_ENVELOPE_MAGIC):
+        return blob, None
+    if len(blob) < JPQ8_ENVELOPE_HEADER:
+        raise ValueError("truncated JPQ8 verified envelope")
+    n = int.from_bytes(blob[len(JPQ8_ENVELOPE_MAGIC):len(JPQ8_ENVELOPE_MAGIC)+8], "big")
+    digest = blob[len(JPQ8_ENVELOPE_MAGIC)+8:JPQ8_ENVELOPE_HEADER]
+    return blob[JPQ8_ENVELOPE_HEADER:], (n, digest)
+
+JPQ8_RAW_MAGIC = b"JPQ8R\x01"
+
+def raw_pack(original):
+    return (JPQ8_RAW_MAGIC
+            + len(original).to_bytes(8, "big")
+            + hashlib.sha256(original).digest()
+            + original)
+
+def raw_unpack(blob):
+    if not blob.startswith(JPQ8_RAW_MAGIC):
+        return None
+    if len(blob) < JPQ8_ENVELOPE_HEADER:
+        raise ValueError("truncated JPQ8 raw recovery block")
+    n = int.from_bytes(blob[len(JPQ8_RAW_MAGIC):len(JPQ8_RAW_MAGIC)+8], "big")
+    digest = blob[len(JPQ8_RAW_MAGIC)+8:JPQ8_ENVELOPE_HEADER]
+    data = blob[JPQ8_ENVELOPE_HEADER:]
+    lossless_verify(data, (n, digest))
+    return data
+
+def lossless_verify(data, meta):
+    if meta is None:
+        return
+    n, digest = meta
+    if len(data) != n:
+        raise ValueError(f"lossless check failed: length {len(data)} != {n}")
+    if hashlib.sha256(data).digest() != digest:
+        raise ValueError("lossless check failed: SHA-256 mismatch")
+
+
 class JPQ8IntegratedCompressor:
     """
     Wraps the full JPQ6 Compressor and adds JPQ7 extra pair IDs
@@ -9097,6 +9160,15 @@ class JPQ8IntegratedCompressor:
             "use decompress_file() for JPQ6 fallback results."
         )
 
+    def _decode_any(self, blob):
+        """Decode either a JPQ8 extra-pair blob or a normal JPQ6 raw blob."""
+        if blob[:1] == bytes([JPQ8_MAGIC]):
+            return self.decompress_bytes(blob)
+        out = self.jpq6.dback(blob)
+        if out is None:
+            raise ValueError("JPQ6 backend decode failed")
+        return out
+
     def compress_file(
         self, infile, outfile, try_extra_pairs=True
     ):
@@ -9107,6 +9179,20 @@ class JPQ8IntegratedCompressor:
             data,
             try_extra_pairs=try_extra_pairs,
         )
+
+        # ALWAYS LOSSLESS: verify the candidate against the source itself.
+        # If the compressor cannot reproduce the input, store an exact raw
+        # recovery block instead.  This makes losslessness unconditional.
+        try:
+            check = self._decode_any(blob)
+        except Exception:
+            check = None
+
+        if check != data:
+            blob = raw_pack(data)
+            print("  NOTE: compressor result did not verify; stored raw recovery block.")
+        else:
+            blob = lossless_pack(blob, data)
 
         with open(outfile, "wb") as f:
             f.write(blob)
@@ -9122,12 +9208,31 @@ class JPQ8IntegratedCompressor:
         with open(infile, "rb") as f:
             blob = f.read()
 
+        # ALWAYS LOSSLESS: exact raw recovery block takes priority.
+        _raw = raw_unpack(blob)
+        if _raw is not None:
+            with open(outfile, "wb") as f:
+                f.write(_raw)
+            print(
+                f"Decompressed {len(blob)} -> {len(_raw)} bytes -> {outfile}"
+                "  [RAW SHA-256 OK]"
+            )
+            return
+
+        # Strip and remember the verification header.
+        try:
+            blob, _meta = lossless_unpack(blob)
+        except Exception as exc:
+            raise ValueError(f"verified envelope error: {exc}") from exc
+
         if len(blob) >= 1 and blob[0] == JPQ8_MAGIC:
             data = self.decompress_bytes(blob)
+            lossless_verify(data, _meta)
             with open(outfile, "wb") as f:
                 f.write(data)
             print(
                 f"Decompressed {len(blob)} -> {len(data)} bytes -> {outfile}"
+                + ("  [SHA-256 OK]" if _meta else "")
             )
             return
 
@@ -9145,6 +9250,19 @@ class JPQ8IntegratedCompressor:
                 os.remove(temp_in)
             except OSError:
                 pass
+
+        if _meta is not None:
+            with open(outfile, "rb") as f:
+                restored = f.read()
+            try:
+                lossless_verify(restored, _meta)
+            except Exception:
+                try:
+                    os.remove(outfile)
+                except OSError:
+                    pass
+                raise
+            print("  [SHA-256 OK]")
 
     def selftest(self, full=False):
         print("\n" + "=" * 76)
