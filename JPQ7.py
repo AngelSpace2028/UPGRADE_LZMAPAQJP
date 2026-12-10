@@ -11258,4 +11258,132 @@ def jpq8_combined_main():
 
 
 if __name__ == "__main__":
-    jpq8_combined_main()
+    def _jpq10_ask_file(prompt):
+        raw = input(prompt).strip().strip('"').strip("'")
+        if not raw:
+            print()
+            print("File not found")
+            print()
+            return None
+        path = os.path.abspath(raw)
+        if not os.path.isfile(path):
+            print()
+            print("File not found:", raw)
+            print()
+            return None
+        return path
+
+    def _jpq10_run(args):
+        try:
+            result = subprocess.run(
+                [sys.executable, os.path.abspath(__file__)] + args,
+                timeout=7200,
+            )
+            return result.returncode
+        except FileNotFoundError:
+            print()
+            print("File not found")
+            print()
+            return 1
+        except SystemExit:
+            return 1
+        except KeyboardInterrupt:
+            print()
+            print("Stopped by user.")
+            print()
+            return 130
+        except Exception as exc:
+            print()
+            print("Error:", exc)
+            print()
+            return 1
+
+    def _jpq10_menu():
+        while True:
+            print("=" * 70)
+            print("JPQ10 BIG MENU")
+            print("=" * 70)
+            print("1. Compress a file")
+            print("2. Decompress a file")
+            print("3. Self-test")
+            print("4. Exit")
+            print()
+            try:
+                choice = input("Choose 1, 2, 3, or 4: ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                print("Input closed. Staying in menu.")
+                print()
+                continue
+
+            if choice == "4":
+                print()
+                print("Goodbye.")
+                return
+
+            if choice == "1":
+                path = _jpq10_ask_file("File to compress: ")
+                if path:
+                    _jpq10_run(["compress-all", path])
+            elif choice == "2":
+                path = _jpq10_ask_file("Compressed file to decompress: ")
+                if path:
+                    raw = input(
+                        "Output name (blank = automatic): "
+                    ).strip().strip('"').strip("'")
+                    if raw:
+                        _jpq10_run(["decompress-all", path, raw])
+                    else:
+                        _jpq10_run(["decompress-all", path])
+            elif choice == "3":
+                _jpq10_run(["selftest-full"])
+            else:
+                print()
+                print("Please type 1, 2, 3, or 4.")
+                print()
+                continue
+
+            print()
+            input("Press Enter to return to the menu...")
+            print()
+
+    if len(sys.argv) > 1:
+        try:
+            jpq8_combined_main()
+        except FileNotFoundError as exc:
+            name = getattr(exc, "filename", None) or str(exc)
+            print()
+            print("File not found:", name)
+            print()
+            sys.exit(1)
+        except OSError as exc:
+            if getattr(exc, "errno", None) == 2:
+                name = getattr(exc, "filename", None) or str(exc)
+                print()
+                print("File not found:", name)
+                print()
+                sys.exit(1)
+            raise
+        except SystemExit as exc:
+            code = getattr(exc, "code", 0)
+            if code not in (0, None):
+                print()
+                print("Program stopped with status", code)
+                print()
+            raise
+        except KeyboardInterrupt:
+            print()
+            print("Stopped by user.")
+            print()
+            sys.exit(130)
+    else:
+        try:
+            _jpq10_menu()
+        except SystemExit:
+            print()
+            print("Returning to menu...")
+            print()
+            _jpq10_menu()
+        except KeyboardInterrupt:
+            print()
+            print("Goodbye.")
