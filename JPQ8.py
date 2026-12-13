@@ -604,7 +604,7 @@ if __name__ == "__main__":
 #6|             try: import pyppmd; HAS_PPMD = True; print("pyppmd: OK")
 #6|             except ImportError: pass
 #6| if paq is None:
-#6|     if input("Install paq? (y/n) [n]: ").strip().lower() == 'y':
+#6|     if input("Install paq? (y/n) [y]: ").strip().lower() == 'y':
 #6|         if inst('paq'):
 #6|             try: import paq; print("paq: OK")
 #6|             except ImportError: paq = None
@@ -614,10 +614,10 @@ if __name__ == "__main__":
 #6|             try: import brotli; HAS_BROTLI = True; print("brotli: OK")
 #6|             except ImportError: pass
 #6| if not HAS_CCMX:
-#6|     if input("Install ccmx? (y/n) [n]: ").strip().lower() == 'y': _install_ccmx()
+#6|     if input("Install ccmx? (y/n) [y]: ").strip().lower() == 'y': _install_ccmx()
 #6| _install_cmix()
 #6| if not HAS_LEPTON:
-#6|     if input("Install lepton_jpeg_python? (y/n) [n]: ").strip().lower() == 'y':
+#6|     if input("Install lepton_jpeg_python? (y/n) [y]: ").strip().lower() == 'y':
 #6|         if inst('lepton_jpeg_python'):
 #6|             try: import lepton_jpeg_python; HAS_LEPTON = True; print("lepton_jpeg_python: OK")
 #6|             except ImportError: print("lepton_jpeg_python: install failed")
@@ -9453,7 +9453,7 @@ if __name__ == "__main__":
 #7|             try: import pyppmd; HAS_PPMD = True; print("pyppmd: OK")
 #7|             except ImportError: pass
 #7| if paq is None:
-#7|     if input("Install paq? (y/n) [n]: ").strip().lower() == 'y':
+#7|     if input("Install paq? (y/n) [y]: ").strip().lower() == 'y':
 #7|         if inst('paq'):
 #7|             try: import paq; print("paq: OK")
 #7|             except ImportError: paq = None
@@ -9463,10 +9463,10 @@ if __name__ == "__main__":
 #7|             try: import brotli; HAS_BROTLI = True; print("brotli: OK")
 #7|             except ImportError: pass
 #7| if not HAS_CCMX:
-#7|     if input("Install ccmx? (y/n) [n]: ").strip().lower() == 'y': _install_ccmx()
+#7|     if input("Install ccmx? (y/n) [y]: ").strip().lower() == 'y': _install_ccmx()
 #7| _install_cmix()
 #7| if not HAS_LEPTON:
-#7|     if input("Install lepton_jpeg_python? (y/n) [n]: ").strip().lower() == 'y':
+#7|     if input("Install lepton_jpeg_python? (y/n) [y]: ").strip().lower() == 'y':
 #7|         if inst('lepton_jpeg_python'):
 #7|             try: import lepton_jpeg_python; HAS_LEPTON = True; print("lepton_jpeg_python: OK")
 #7|             except ImportError: print("lepton_jpeg_python: install failed")
@@ -17191,7 +17191,7 @@ if __name__ == "__main__":
 #7|         print(f"mp: fork, {N_CORES} workers (cpu_count={CPU_COUNT})")
 #7|     except (RuntimeError, ValueError):
 #7|         print(f"mp: spawn, {N_CORES} workers")
-#7|     dl = input("Download missing Google Drive dictionaries? (y/n) [n]: ").strip().lower()
+#7|     dl = input("Download missing Google Drive dictionaries? (y/n) [y]: ").strip().lower()
 #7|     c = Compressor(try_dl=(dl == 'y'), pairs=PAIRS, qubits=QUBITS)
 #7|     while True:
 #7|         print("\nMenu:")
