@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # JPQ8 launcher: asks 6, 7 or both. FULL JPQ6 and JPQ7 source lines are included below as "#6| " / "#7| " lines.
-import os, sys, zlib, base64, shutil, subprocess, tempfile, time
+import os, sys, re, zlib, base64, shutil, subprocess, tempfile, time
 
-_SHIM = 'import builtins as _b, os as _o\n_S = {"menu": 0}\ndef _auto_input(prompt=""):\n    p = str(prompt); pl = p.lower()\n    if "qubits" in pl: r = "4400"\n    elif "pairs" in pl: r = ""\n    elif "cmix" in pl: r = "y"\n    elif "install" in pl or "download" in pl: r = "n"\n    elif pl.strip() == ">":\n        _S["menu"] += 1\n        if _S["menu"] > 1: raise SystemExit(0)\n        r = _o.environ.get("JPQ_MENU", "1")\n    elif "compressed" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "input file" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "output" in pl: r = _o.environ.get("JPQ_OUT", "")\n    else: r = ""\n    print(p + r); return r\n_b.input = _auto_input\n'
+_SHIM = 'import builtins as _b, os as _o\n_S = {"menu": 0}\ndef _auto_input(prompt=""):\n    p = str(prompt); pl = p.lower()\n    if "qubits" in pl: r = "4400"\n    elif "pairs" in pl: r = ""\n    elif "cmix" in pl: r = "y"\n    elif "lepton" in pl: r = "y"\n    elif "brotli" in pl: r = "y"\n    elif "paq" in pl: r = "y"\n    elif "ppmd" in pl: r = "y"\n    elif "install" in pl or "download" in pl: r = "n"\n    elif pl.strip() == ">":\n        _S["menu"] += 1\n        if _S["menu"] > 1: raise SystemExit(0)\n        r = _o.environ.get("JPQ_MENU", "1")\n    elif "compressed" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "input file" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "output" in pl: r = _o.environ.get("JPQ_OUT", "")\n    else: r = ""\n    print(p + r); return r\n_b.input = _auto_input\n'
 
 def _src(name):
     tag = "#" + name[-1] + "| "
@@ -29,33 +29,155 @@ def _run(td, which, mode, path, out=None):
 def _snapshot(d):
     return {f: os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d)}
 
+REAL_OUT = re.compile(r"^(a[0-9a-fA-F]{4}|b[0-9a-fA-F]{4}|p[0-9a-fA-F]{5}|lep|lcm|cmx|lp_b\d+|lp_p[0-9a-fA-F]{4,5})$")
+
+def _compress_once(which, path):
+    """Run one version on 'path' and return (size, name, data) of its real archive."""
+    base = os.path.basename(path)
+    with tempfile.TemporaryDirectory() as td:
+        work = os.path.join(td, "work"); os.makedirs(work)
+        tmp_in = os.path.join(work, base); shutil.copy2(path, tmp_in)
+        before = _snapshot(work)
+        print("\n=== Running %s ===" % which)
+        rc = _run(work, which, "compress", tmp_in)
+        new = [f for f in os.listdir(work)
+               if f != base and not f.endswith(".py") and (f not in before or os.path.getmtime(os.path.join(work, f)) != before[f])]
+        # Only genuine archives (base + .aXXXX / .bXXXX / .pXXXX). Temp backend
+        # scratch files (.cmix/.zpaq/.ccmx/.txt) are ignored so JPG never mispicks.
+        cands = []
+        for f in new:
+            if not f.startswith(base + "."):
+                continue
+            if REAL_OUT.match(f[len(base) + 1:]):
+                cands.append(f)
+        if rc == 0 and cands:
+            best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
+            data = open(os.path.join(work, best), "rb").read()
+            print("%s -> %s (%d bytes)" % (which, best, len(data)))
+            return (len(data), best, data)
+        print("%s produced no output (rc=%s)" % (which, rc))
+        return None
+
+
+def _kind(which, name):
+    """Human label for an archive.
+    JPQ6 = a0000-affff, JPQ7 = b0000-bffff / p0000-pffff.
+    Lepton image outputs: .lep (Lepton), .lcm (Lepton+cmix), .cmx (cmix),
+    .lp_bN / .lp_pXXXX (Lepton + pair search)."""
+    ext = name.rsplit(".", 1)[-1]
+    low = ext.lower()
+    if low == "lep":
+        return "Lepton (JPEG -> .lep)"
+    if low == "lcm":
+        return "Lepton + cmix (.lcm)"
+    if low == "cmx":
+        return "cmix (.cmx)"
+    if low.startswith("lp_"):
+        return "Lepton + pairs (.%s)" % ext
+    head = low[0]
+    if head == "a":
+        return "JPQ6 a-range (a0000-affff)"
+    if head == "b":
+        return "JPQ7 b-range (b0000-bffff)"
+    if head == "p":
+        return "JPQ7 p-range (p0000-pffff)"
+    return which
+
+
+def _is_jpeg(path):
+    try:
+        with open(path, "rb") as f:
+            head = f.read(3)
+        return head[:2] == b"\xff\xd8"
+    except OSError:
+        return False
+
+
 def _compress(choice, path):
     src_dir = os.path.dirname(path); base = os.path.basename(path)
     which_list = {"6": ["JPQ6"], "7": ["JPQ7"], "both": ["JPQ6", "JPQ7"]}[choice]
-    results = []
+    orig_size = os.path.getsize(path)
+    jpeg = _is_jpeg(path)
+    print("\nOriginal (before) file: %s" % path)
+    print("Original size: %d bytes%s" % (orig_size, "  [JPEG -> Lepton path active]" if jpeg else ""))
+
+    # STEP 1 + 2: compress with JPQ6 and/or JPQ7 and save each result as its own file.
+    saved = []
     for which in which_list:
-        with tempfile.TemporaryDirectory() as td:
-            work = os.path.join(td, "work"); os.makedirs(work)
-            tmp_in = os.path.join(work, base); shutil.copy2(path, tmp_in)
-            before = _snapshot(work)
-            print("\n=== Running %s ===" % which)
-            rc = _run(work, which, "compress", tmp_in)
-            new = [f for f in os.listdir(work)
-                   if f != base and not f.endswith(".py") and (f not in before or os.path.getmtime(os.path.join(work, f)) != before[f])]
-            cands = [f for f in new if f.startswith(base + ".")]
-            if rc == 0 and cands:
-                best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
-                data = open(os.path.join(work, best), "rb").read()
-                results.append((len(data), which, best, data))
-                print("%s -> %s (%d bytes)" % (which, best, len(data)))
-            else:
-                print("%s produced no output (rc=%s)" % (which, rc))
-    if not results:
+        r = _compress_once(which, path)
+        if not r:
+            continue
+        size, name, data = r
+        dest = os.path.join(src_dir, name)
+        with open(dest, "wb") as f:
+            f.write(data)
+        ext = name.rsplit(".", 1)[-1]
+        saved.append((size, which, dest, ext))
+        print("Saved %-4s file: %s (%d bytes) [ext .%s = %s]"
+              % (which, dest, size, ext, _kind(which, name)))
+    if not saved:
         print("No compressed output produced."); return
-    size, which, name, data = min(results, key=lambda r: r[0])
-    dest = os.path.join(src_dir, name)
-    open(dest, "wb").write(data)
-    print("\nKept smallest: %s (%d bytes) from %s -> %s" % (name, size, which, dest))
+
+    # STEP 3: compare ONLY JPQ6 vs JPQ7, show both sizes, keep the smaller one.
+    if len(saved) > 1:
+        print("\n--- Size check: JPQ6 (a0000-affff) vs JPQ7 (b0000-bffff) ---")
+        for size, which, dest, ext in saved:
+            pct = (100.0 * (orig_size - size) / orig_size) if orig_size else 0.0
+            print("  %-4s .%-5s = %d bytes  (%+.2f%% vs original)  %s"
+                  % (which, ext, size, -pct, dest))
+        keep = min(saved, key=lambda s: s[0])
+        for size, which, dest, ext in saved:
+            if dest != keep[2]:
+                try:
+                    os.remove(dest)
+                    print("  Deleted larger file: %s (%d bytes)" % (dest, size))
+                except OSError:
+                    pass
+        print("  WINNER = %s (smallest, .%s) -> keeping %s"
+              % (keep[1], keep[3], keep[2]))
+    else:
+        keep = saved[0]
+        print("\nWINNER = %s (only result) -> keeping %s" % (keep[1], keep[2]))
+
+    # STEP 4: compress AGAIN using the SAME version that won.
+    # If JPQ6 is the smallest we re-compress by JPQ6; if JPQ7 won we re-compress
+    # by JPQ7. For JPEG the second pass re-runs on the ORIGINAL photo so Lepton
+    # is genuinely applied a second time to the true image.
+    # IMPORTANT: the winning first-pass file (JPQ6 or JPQ7) is ALWAYS kept/saved.
+    win_size, win_which, win_path, win_ext = keep
+    second_input = path if jpeg else win_path
+    print("\n--- Compressing the smallest AGAIN by %s%s ---"
+          % (win_which,
+             " [2nd Lepton pass on original JPEG]" if jpeg else ""))
+    again = _compress_once(win_which, second_input)
+    if again:
+        size2, name2, data2 = again
+        # The winning first-pass archive stays saved no matter what.
+        print("  Kept %s winner file: %s (%d bytes)" % (win_which, win_path, win_size))
+        if size2 < win_size:
+            # second pass made a smaller file: save it too, do not delete the winner
+            second_dest = os.path.join(src_dir, name2)
+            with open(second_dest, "wb") as f:
+                f.write(data2)
+            print("  Second pass by %s smaller: %d -> %d bytes" % (win_which, win_size, size2))
+            print("  Saved second-pass file: %s (%d bytes)" % (second_dest, size2))
+            pct = (100.0 * (orig_size - size2) / orig_size) if orig_size else 0.0
+            print("\nCorrect final (smallest) file: %s" % second_dest)
+            print("  winner (saved) : %s file %s (%d bytes)" % (win_which, win_path, win_size))
+            print("  before size    : %d bytes (original)" % orig_size)
+            print("  after size     : %d bytes  (saved %.2f%%)" % (size2, pct))
+        else:
+            print("  Second pass by %s not smaller (%d bytes); keeping first pass %d bytes"
+                  % (win_which, size2, win_size))
+            pct = (100.0 * (orig_size - win_size) / orig_size) if orig_size else 0.0
+            print("\nCorrect final file: %s" % win_path)
+            print("  winner      : %s (kept the smallest)" % win_which)
+            print("  before size : %d bytes (original)" % orig_size)
+            print("  after size  : %d bytes  (saved %.2f%%)" % (win_size, pct))
+    else:
+        print("\nSecond pass by %s produced nothing; kept %s (%d bytes, from %s)"
+              % (win_which, win_path, win_size, win_which))
+
 
 def _decompress(choice, path, out):
     order = {"6": ["JPQ6"], "7": ["JPQ7"], "both": ["JPQ7", "JPQ6"]}[choice]
@@ -599,7 +721,7 @@ if __name__ == "__main__":
 #6|     return False, None
 #6| 
 #6| if not HAS_PPMD:
-#6|     if input("Install pyppmd? (y/n) [y]: ").strip().lower() != 'n':
+#6|     if True:  # force pyppmd install attempt (answer y)
 #6|         if inst('pyppmd'):
 #6|             try: import pyppmd; HAS_PPMD = True; print("pyppmd: OK")
 #6|             except ImportError: pass
@@ -9448,7 +9570,7 @@ if __name__ == "__main__":
 #7|     return False, None
 #7| 
 #7| if not HAS_PPMD:
-#7|     if input("Install pyppmd? (y/n) [y]: ").strip().lower() != 'n':
+#7|     if True:  # force pyppmd install attempt (answer y)
 #7|         if inst('pyppmd'):
 #7|             try: import pyppmd; HAS_PPMD = True; print("pyppmd: OK")
 #7|             except ImportError: pass
