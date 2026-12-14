@@ -201,20 +201,55 @@ def _decompress(choice, path, out):
                 shutil.copy2(tmp_out, dest); print("Restored with %s -> %s" % (which, dest)); return
     print("Could not decompress with the selected version(s).")
 
-def _ask_choice():
-    while True:
-        c = input("Use JPQ 6, 7, or both? (6/7/both): ").strip().lower()
-        if c in ("6", "7", "both"): return c
-        print("Please type 6, 7, or both.")
+def _selftest():
+    """Run both losslessness self-tests:
+       JPQ6  -> 256 transformations + 65,280 pairs
+       JPQ7  -> 512 transformations + 65,537 pairs
+    """
+    print("\n" + "=" * 60)
+    print("SELF-TEST 1: JPQ6 - 256 transformations + 65,280 pairs")
+    print("=" * 60)
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            script = _write(td, "JPQ6")
+            env = dict(os.environ, JPQ_MENU="3")
+            rc = subprocess.run([sys.executable, script], cwd=td, env=env,
+                                stdin=subprocess.DEVNULL).returncode
+            print("\nJPQ6 self-test finished (exit code %s)" % rc)
+    except Exception as exc:
+        print("JPQ6 self-test error:", exc)
+
+    print("\n" + "=" * 60)
+    print("SELF-TEST 2: JPQ7 - 512 transformations + 65,537 pairs")
+    print("=" * 60)
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            script = _write(td, "JPQ7")
+            rc = subprocess.run([sys.executable, script, "selftest-full"], cwd=td,
+                                env=dict(os.environ), stdin=subprocess.DEVNULL).returncode
+            print("\nJPQ7 self-test finished (exit code %s)" % rc)
+    except Exception as exc:
+        print("JPQ7 self-test error:", exc)
+
+    print("\nAll self-tests done.")
+
 
 def main():
     print("=" * 60); print("JPQ8 = JPQ6 + JPQ7"); print("=" * 60)
     while True:
-        print("\n1) Compress\n2) Decompress\n3) Exit")
+        print("\n1) Compress\n2) Decompress\n"
+              "3) Test (256 transformations+65,280 pairs, 512 transformations+65,537 pairs)\n"
+              "4) Exit")
         m = input("> ").strip()
-        if m == "3": return
-        if m not in ("1", "2"): print("Invalid"); continue
-        choice = _ask_choice()
+        if m == "4": return
+        if m not in ("1", "2", "3"): print("Invalid"); continue
+        if m == "3":
+            _selftest()
+            input("Press Enter to return to the menu...")
+            continue
+        # Always use both JPQ6 and JPQ7 automatically (no 6/7/both prompt).
+        choice = "both"
+        print("Using both JPQ6 and JPQ7 automatically.")
         p = input("File: ").strip().strip('"').strip("'")
         p = os.path.abspath(p)
         if not os.path.isfile(p): print("File not found:", p); continue
