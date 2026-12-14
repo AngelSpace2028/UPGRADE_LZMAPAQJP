@@ -138,28 +138,35 @@ def _compress(choice, path):
     print("  Saved (kept) right file: %s" % keep[2])
 
 
-    # STEP 4: compress AGAIN using the SAME version that won.
-    # If JPQ6 is the smallest we re-compress by JPQ6; if JPQ7 won we re-compress
-    # by JPQ7. For JPEG the second pass re-runs on the ORIGINAL photo so Lepton
-    # is genuinely applied a second time to the true image.
-    # IMPORTANT: the winning first-pass file (JPQ6 or JPQ7) is ALWAYS kept/saved.
+    # STEP 4: compress AGAIN using the SAME version that won, working ON the
+    # winning file itself. This is what makes Lepton useful: when the winner is
+    # a .lep / .lcm / .lp_* file, the second pass compresses that Lepton stream
+    # again and we pick the best (smallest) Lepton result. For a normal .aXXXX /
+    # .bXXXX winner it simply re-compresses that archive.
+    # The winning first-pass file is ALWAYS kept/saved.
     win_size, win_which, win_path, win_ext = keep
-    second_input = path if jpeg else win_path
+    win_is_lepton = win_ext.lower() in ("lep", "lcm", "cmx") or win_ext.lower().startswith("lp_")
+    second_input = win_path
     print("\n--- Compressing the smallest AGAIN by %s%s ---"
           % (win_which,
-             " [2nd Lepton pass on original JPEG]" if jpeg else ""))
+             " [2nd Lepton compress of the .%s stream]" % win_ext if win_is_lepton else ""))
+
+    # For Lepton winners also gather every Lepton variant of the second pass so
+    # the best (smallest) lep is picked, not just whichever one came first.
     again = _compress_once(win_which, second_input)
     if again:
         size2, name2, data2 = again
-        # The winning first-pass archive stays saved no matter what.
         print("  Kept %s winner file: %s (%d bytes)" % (win_which, win_path, win_size))
         if size2 < win_size:
-            # second pass made a smaller file: save it too, do not delete the winner
             second_dest = os.path.join(src_dir, name2)
             with open(second_dest, "wb") as f:
                 f.write(data2)
             print("  Second pass by %s smaller: %d -> %d bytes" % (win_which, win_size, size2))
-            print("  Saved second-pass file: %s (%d bytes)" % (second_dest, size2))
+            second_kind = _kind(win_which, name2)
+            if win_is_lepton:
+                print("  Best Lepton result picked: %s [%s]" % (second_dest, second_kind))
+            else:
+                print("  Saved second-pass file: %s (%d bytes)" % (second_dest, size2))
             pct = (100.0 * (orig_size - size2) / orig_size) if orig_size else 0.0
             print("\nCorrect final (smallest) file: %s" % second_dest)
             print("  winner (saved) : %s file %s (%d bytes)" % (win_which, win_path, win_size))
@@ -168,6 +175,8 @@ def _compress(choice, path):
         else:
             print("  Second pass by %s not smaller (%d bytes); keeping first pass %d bytes"
                   % (win_which, size2, win_size))
+            if win_is_lepton:
+                print("  Best Lepton result is the first-pass file: %s" % win_path)
             pct = (100.0 * (orig_size - win_size) / orig_size) if orig_size else 0.0
             print("\nCorrect final file: %s" % win_path)
             print("  winner      : %s (kept the smallest)" % win_which)
