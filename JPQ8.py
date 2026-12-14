@@ -2,7 +2,7 @@
 # JPQ8 launcher: asks 6, 7 or both. FULL JPQ6 and JPQ7 source lines are included below as "#6| " / "#7| " lines.
 import os, sys, re, zlib, base64, shutil, subprocess, tempfile, time
 
-_SHIM = 'import builtins as _b, os as _o\n_S = {"menu": 0}\ndef _auto_input(prompt=""):\n    p = str(prompt); pl = p.lower()\n    if "qubits" in pl: r = "4400"\n    elif "pairs" in pl: r = ""\n    elif "cmix" in pl: r = "y"\n    elif "lepton" in pl: r = "y"\n    elif "brotli" in pl: r = "y"\n    elif "paq" in pl: r = "y"\n    elif "ppmd" in pl: r = "y"\n    elif "install" in pl or "download" in pl: r = "n"\n    elif pl.strip() == ">":\n        _S["menu"] += 1\n        if _S["menu"] > 1: raise SystemExit(0)\n        r = _o.environ.get("JPQ_MENU", "1")\n    elif "compressed" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "input file" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "output" in pl: r = _o.environ.get("JPQ_OUT", "")\n    else: r = ""\n    print(p + r); return r\n_b.input = _auto_input\n'
+_SHIM = 'import builtins as _b, os as _o\n_S = {"menu": 0}\ndef _auto_input(prompt=""):\n    p = str(prompt); pl = p.lower()\n    if "qubits" in pl: r = "4400"\n    elif "pairs" in pl: r = ""\n    elif "cmix" in pl: r = "y"\n    elif "lepton" in pl: r = "y"\n    elif "brotli" in pl: r = "y"\n    elif "paq" in pl: r = "y"\n    elif "ppmd" in pl: r = "y"\n    elif "ccmx" in pl: r = "y"\n    elif "install" in pl or "download" in pl: r = "n"\n    elif pl.strip() == ">":\n        _S["menu"] += 1\n        if _S["menu"] > 1: raise SystemExit(0)\n        r = _o.environ.get("JPQ_MENU", "1")\n    elif "compressed" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "input file" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "output" in pl: r = _o.environ.get("JPQ_OUT", "")\n    else: r = ""\n    print(p + r); return r\n_b.input = _auto_input\n'
 
 def _src(name):
     tag = "#" + name[-1] + "| "
@@ -118,26 +118,25 @@ def _compress(choice, path):
     if not saved:
         print("No compressed output produced."); return
 
-    # STEP 3: compare ONLY JPQ6 vs JPQ7, show both sizes, keep the smaller one.
-    if len(saved) > 1:
-        print("\n--- Size check: JPQ6 (a0000-affff) vs JPQ7 (b0000-bffff) ---")
-        for size, which, dest, ext in saved:
-            pct = (100.0 * (orig_size - size) / orig_size) if orig_size else 0.0
-            print("  %-4s .%-5s = %d bytes  (%+.2f%% vs original)  %s"
-                  % (which, ext, size, -pct, dest))
-        keep = min(saved, key=lambda s: s[0])
-        for size, which, dest, ext in saved:
-            if dest != keep[2]:
-                try:
-                    os.remove(dest)
-                    print("  Deleted larger file: %s (%d bytes)" % (dest, size))
-                except OSError:
-                    pass
-        print("  WINNER = %s (smallest, .%s) -> keeping %s"
-              % (keep[1], keep[3], keep[2]))
-    else:
-        keep = saved[0]
-        print("\nWINNER = %s (only result) -> keeping %s" % (keep[1], keep[2]))
+    # STEP 3: compare every real format (.lep vs a0000-affff vs b0000-bffff / p),
+    # show the bytes for each, then keep the smallest and delete the rest.
+    print("\n--- Size check: .lep (Lepton) vs .aXXXX (JPQ6 a0000-affff) "
+          "vs .bXXXX (JPQ7 b0000-bffff) ---")
+    for size, which, dest, ext in saved:
+        pct = (100.0 * (orig_size - size) / orig_size) if orig_size else 0.0
+        print("  [%-26s]  %8d bytes  (%+.2f%% vs original)  %s"
+              % (_kind(which, os.path.basename(dest)), size, -pct, dest))
+    keep = min(saved, key=lambda x: x[0])
+    for size, which, dest, ext in saved:
+        if dest != keep[2]:
+            try:
+                os.remove(dest)
+                print("  Deleted larger file: %s (%d bytes)" % (dest, size))
+            except OSError:
+                pass
+    print("  SMALLEST = %d bytes in format [%s]" % (keep[0], _kind(keep[1], os.path.basename(keep[2]))))
+    print("  Saved (kept) right file: %s" % keep[2])
+
 
     # STEP 4: compress AGAIN using the SAME version that won.
     # If JPQ6 is the smallest we re-compress by JPQ6; if JPQ7 won we re-compress
