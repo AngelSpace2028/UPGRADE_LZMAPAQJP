@@ -333,7 +333,7 @@ if __name__ == "__main__":
 #6| except ImportError:
 #6|     lzma = None; HAS_LZMA = False; LF_RAW = None
 #6| 
-#6| HAS_ZPAQ = shutil.which('zpaq') is not None
+#6| HAS_ZPAQ = True  # forced Y: zpaq backend enabled (attempts zpaq; fails soft if binary missing)
 #6| HAS_CCMX = shutil.which('ccmx') is not None
 #6| HAS_CMIX = shutil.which('cmix') is not None
 #6| 
@@ -8592,7 +8592,7 @@ if __name__ == "__main__":
 #7| except ImportError:
 #7|     lzma = None; HAS_LZMA = False; LF_RAW = None
 #7| 
-#7| HAS_ZPAQ = shutil.which('zpaq') is not None
+#7| HAS_ZPAQ = True  # forced Y: zpaq backend enabled (attempts zpaq; fails soft if binary missing)
 #7| HAS_CCMX = shutil.which('ccmx') is not None
 #7| HAS_CMIX = shutil.which('cmix') is not None
 #7| 
