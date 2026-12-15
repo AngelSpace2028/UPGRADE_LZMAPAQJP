@@ -769,7 +769,7 @@ if __name__ == "__main__":
 #6|             try: import pyppmd; HAS_PPMD = True; print("pyppmd: OK")
 #6|             except ImportError: pass
 #6| if paq is None:
-#6|     if input("Install paq? (y/n) [y]: ").strip().lower() == 'y':
+#6|     if (inst('cython') or True) and True:  # install Cython first, then force paq install (answer y)
 #6|         if inst('paq'):
 #6|             try: import paq; print("paq: OK")
 #6|             except ImportError: paq = None
@@ -9618,7 +9618,7 @@ if __name__ == "__main__":
 #7|             try: import pyppmd; HAS_PPMD = True; print("pyppmd: OK")
 #7|             except ImportError: pass
 #7| if paq is None:
-#7|     if input("Install paq? (y/n) [y]: ").strip().lower() == 'y':
+#7|     if (inst('cython') or True) and True:  # install Cython first, then force paq install (answer y)
 #7|         if inst('paq'):
 #7|             try: import paq; print("paq: OK")
 #7|             except ImportError: paq = None
