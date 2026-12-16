@@ -24,7 +24,18 @@ def _run(td, which, mode, path, out=None):
         cmd = [sys.executable, script, "compress-all", path]
     else:
         cmd = [sys.executable, script, "decompress-all", path] + ([out] if out else [])
-    return subprocess.run(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL).returncode
+    if mode != "compress":
+        return subprocess.run(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL).returncode
+    _tg = "6" if which == "JPQ6" else "7"
+    _pat = re.compile(r"(\.)([abp][0-9a-fA-F]{4,5})(?![0-9A-Za-z])")
+    pr = subprocess.Popen(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    for raw in iter(pr.stdout.readline, b""):
+        line = raw.decode("utf-8", "replace")
+        line = _pat.sub(lambda m: m.group(1) + m.group(2) + _tg, line)
+        sys.stdout.write(line); sys.stdout.flush()
+    pr.stdout.close()
+    return pr.wait()
 
 def _snapshot(d):
     return {f: os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d)}
@@ -108,10 +119,11 @@ def _compress(choice, path):
         if not r:
             continue
         size, name, data = r
-        dest = os.path.join(src_dir, name)
+        tag = "6" if which == "JPQ6" else "7"
+        dest = os.path.join(src_dir, name + tag)
         with open(dest, "wb") as f:
             f.write(data)
-        ext = name.rsplit(".", 1)[-1]
+        ext = name.rsplit(".", 1)[-1] + tag
         saved.append((size, which, dest, ext))
         print("Saved %-4s file: %s (%d bytes) [ext .%s = %s]"
               % (which, dest, size, ext, _kind(which, name)))
@@ -125,7 +137,7 @@ def _compress(choice, path):
     for size, which, dest, ext in saved:
         pct = (100.0 * (orig_size - size) / orig_size) if orig_size else 0.0
         print("  [%-26s]  %8d bytes  (%+.2f%% vs original)  %s"
-              % (_kind(which, os.path.basename(dest)), size, -pct, dest))
+              % (_kind(which, os.path.basename(dest)[:-1]), size, -pct, dest))
     keep = min(saved, key=lambda x: x[0])
     for size, which, dest, ext in saved:
         if dest != keep[2]:
@@ -134,17 +146,10 @@ def _compress(choice, path):
                 print("  Deleted larger file: %s (%d bytes)" % (dest, size))
             except OSError:
                 pass
-    print("  SMALLEST = %d bytes in format [%s]" % (keep[0], _kind(keep[1], os.path.basename(keep[2]))))
+    print("  SMALLEST = %d bytes in format [%s]" % (keep[0], _kind(keep[1], os.path.basename(keep[2])[:-1])))
     print("  Saved (kept) right file: %s" % keep[2])
     _tag = "6" if keep[1] == "JPQ6" else "7"
-    _newp = keep[2] + _tag
-    try:
-        os.replace(keep[2], _newp)
-        keep = (keep[0], keep[1], _newp, keep[3])
-        print("  Format tag added: %s  (%s = %s)" % (os.path.basename(_newp), _tag, keep[1]))
-        print("  FORMAT: %s | extension: .%s | file: %s" % (keep[1], _newp.rsplit(".", 1)[-1], _newp))
-    except OSError as _e:
-        print("  Could not add format tag:", _e)
+    print("  FORMAT: %s | extension: .%s | file: %s" % (keep[1], keep[2].rsplit(".", 1)[-1], keep[2]))
     print("\n  FINAL FORMAT: %s  ->  %s  (%d bytes, original %d bytes, tag %s)" % (keep[1], keep[2], keep[0], orig_size, _tag))
     return keep[2]
 
