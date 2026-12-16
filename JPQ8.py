@@ -142,9 +142,10 @@ def _compress(choice, path):
         os.replace(keep[2], _newp)
         keep = (keep[0], keep[1], _newp, keep[3])
         print("  Format tag added: %s  (%s = %s)" % (os.path.basename(_newp), _tag, keep[1]))
+        print("  FORMAT: %s | extension: .%s | file: %s" % (keep[1], _newp.rsplit(".", 1)[-1], _newp))
     except OSError as _e:
         print("  Could not add format tag:", _e)
-    print("\n  ONE-PASS compress only: final file = %s (%d bytes, original %d bytes)" % (keep[2], keep[0], orig_size))
+    print("\n  FINAL FORMAT: %s  ->  %s  (%d bytes, original %d bytes, tag %s)" % (keep[1], keep[2], keep[0], orig_size, _tag))
     return keep[2]
 
 
