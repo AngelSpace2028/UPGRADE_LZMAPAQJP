@@ -27,7 +27,7 @@ def _run(td, which, mode, path, out=None):
     if mode != "compress":
         return subprocess.run(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL).returncode
     _tg = "6" if which == "JPQ6" else "7"
-    _pat = re.compile(r"(\.)([abp][0-9a-fA-F]{4,5})(?![0-9A-Za-z])")
+    _pat = re.compile(r"(?<![0-9A-Za-z_@])()((?:[ab](?=[0-9a-fA-F]{0,3}[0-9])[0-9a-fA-F]{4}|p(?=[0-9a-fA-F]{0,4}[0-9])[0-9a-fA-F]{4,5}))(?![0-9A-Za-z_@])")
     pr = subprocess.Popen(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     for raw in iter(pr.stdout.readline, b""):
