@@ -136,6 +136,14 @@ def _compress(choice, path):
                 pass
     print("  SMALLEST = %d bytes in format [%s]" % (keep[0], _kind(keep[1], os.path.basename(keep[2]))))
     print("  Saved (kept) right file: %s" % keep[2])
+    _tag = "6" if keep[1] == "JPQ6" else "7"
+    _newp = keep[2] + _tag
+    try:
+        os.replace(keep[2], _newp)
+        keep = (keep[0], keep[1], _newp, keep[3])
+        print("  Format tag added: %s  (%s = %s)" % (os.path.basename(_newp), _tag, keep[1]))
+    except OSError as _e:
+        print("  Could not add format tag:", _e)
     print("\n  ONE-PASS compress only: final file = %s (%d bytes, original %d bytes)" % (keep[2], keep[0], orig_size))
     return keep[2]
 
@@ -199,6 +207,12 @@ def _strip_ext(path):
 def _decompress(choice, path, out):
     """One call peels exactly ONE layer. Run it again on the result to peel the next layer."""
     base = os.path.basename(path)
+    tag = None
+    if base and base[-1] in "67" and _COMP_EXT_RE.search(base[:-1]):
+        tag = base[-1]
+        base = base[:-1]
+        if choice == "both":
+            choice = tag
     m = _COMP_EXT_RE.search(base)
     ext = m.group(1).lower() if m else ""
     if ext[:1] == "a" and len(ext) == 5:
@@ -212,7 +226,7 @@ def _decompress(choice, path, out):
     if out:
         dest = out
     else:
-        dest = _strip_ext(path)
+        dest = _strip_ext(os.path.join(os.path.dirname(path), base))
         if dest is None:
             dest = path + ".restored"
     src_bytes = open(path, "rb").read()
