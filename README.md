@@ -3,7 +3,7 @@ UPGRADE_LZMAPAQJP It’s Theory Information mostly for Quantum Compression, Comp
 PAQJPVG_8.5-4 Replit App by Jurijus Pacalovas 8.5L-4 PAQ level 9 and zstandard level 22 app
 
 
-JPQ3 The best 22 Done all 2026 year in Oct 23 by Jurijus Pacalovas
+Written by Jurijus Pacalovas
 
 Speed check code added for JPQ4
 
