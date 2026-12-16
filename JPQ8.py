@@ -136,6 +136,8 @@ def _compress(choice, path):
                 pass
     print("  SMALLEST = %d bytes in format [%s]" % (keep[0], _kind(keep[1], os.path.basename(keep[2]))))
     print("  Saved (kept) right file: %s" % keep[2])
+    print("\n  ONE-PASS compress only: final file = %s (%d bytes, original %d bytes)" % (keep[2], keep[0], orig_size))
+    return keep[2]
 
 
     # STEP 4: compress AGAIN using the SAME version that won, working ON the
@@ -187,18 +189,69 @@ def _compress(choice, path):
               % (win_which, win_path, win_size, win_which))
 
 
+_COMP_EXT_RE = re.compile(r"\.(a[0-9a-f]{4}|b[0-9a-f]{4}|p[0-9a-f]{4,5}|b[0-9]{1,3}|lep|lcm|cmx|lpb[0-9]+|lpp[0-9a-f]{4,5})$", re.I)
+
+def _strip_ext(path):
+    """Remove exactly ONE compression extension: 1.png.a0052.a0015 -> 1.png.a0052"""
+    m = _COMP_EXT_RE.search(path)
+    return path[:m.start()] if m else None
+
 def _decompress(choice, path, out):
-    order = {"6": ["JPQ6"], "7": ["JPQ7"], "both": ["JPQ7", "JPQ6"]}[choice]
+    """One call peels exactly ONE layer. Run it again on the result to peel the next layer."""
+    base = os.path.basename(path)
+    m = _COMP_EXT_RE.search(base)
+    ext = m.group(1).lower() if m else ""
+    if ext[:1] == "a" and len(ext) == 5:
+        order = ["JPQ6", "JPQ7"]
+    elif ext:
+        order = ["JPQ7", "JPQ6"]
+    else:
+        order = ["JPQ7", "JPQ6"]
+    if choice in ("6", "7"):
+        order = ["JPQ" + choice]
+    if out:
+        dest = out
+    else:
+        dest = _strip_ext(path)
+        if dest is None:
+            dest = path + ".restored"
+    src_bytes = open(path, "rb").read()
     for which in order:
         with tempfile.TemporaryDirectory() as td:
             work = os.path.join(td, "work"); os.makedirs(work)
-            tmp_in = os.path.join(work, os.path.basename(path)); shutil.copy2(path, tmp_in)
+            tmp_in = os.path.join(work, base); shutil.copy2(path, tmp_in)
             tmp_out = os.path.join(work, "restored.out")
+            before = _snapshot(work)
             print("\n=== Trying %s ===" % which)
-            rc = _run(work, which, "decompress", tmp_in, tmp_out)
-            if rc == 0 and os.path.exists(tmp_out) and os.path.getsize(tmp_out) > 0:
-                dest = out or os.path.splitext(path)[0] + ".restored"
-                shutil.copy2(tmp_out, dest); print("Restored with %s -> %s" % (which, dest)); return
+            try:
+                rc = _run(work, which, "decompress", tmp_in, tmp_out)
+            except Exception as exc:
+                print("%s error: %s" % (which, exc)); continue
+            got = None
+            if os.path.exists(tmp_out) and os.path.getsize(tmp_out) > 0:
+                got = tmp_out
+            else:
+                for f in os.listdir(work):
+                    fp = os.path.join(work, f)
+                    if f in (base, "restored.out") or f.endswith(".py") or not os.path.isfile(fp):
+                        continue
+                    if f not in before or os.path.getmtime(fp) != before[f]:
+                        if os.path.getsize(fp) > 0:
+                            got = fp; break
+            if got is None:
+                print("%s could not decode this layer (rc=%s)." % (which, rc)); continue
+            data = open(got, "rb").read()
+            if data == src_bytes:
+                print("%s returned the input unchanged - ignoring." % which); continue
+            if os.path.exists(dest) and not out:
+                if open(dest, "rb").read() != data:
+                    d2, e2 = os.path.split(dest)
+                    dest = os.path.join(d2, "restored_" + e2)
+            with open(dest, "wb") as fh: fh.write(data)
+            print("Restored with %s -> %s (%d bytes)" % (which, dest, len(data)))
+            if _COMP_EXT_RE.search(dest):
+                print("This file is still compressed: run Decompress again on %s to remove the next layer." % os.path.basename(dest))
+            return dest
     print("Could not decompress with the selected version(s).")
 
 def _selftest():
@@ -256,7 +309,8 @@ def main():
         if m == "1": _compress(choice, p)
         else:
             o = input("Output (blank=auto): ").strip()
-            _decompress(choice, p, o or None)
+            res = _decompress(choice, p, o or None)
+            if res: print("\nFinal file:", res)
 
 
 if __name__ == "__main__":
