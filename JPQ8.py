@@ -24,8 +24,6 @@ def _run(td, which, mode, path, out=None):
         cmd = [sys.executable, script, "compress-all", path]
     else:
         cmd = [sys.executable, script, "decompress-all", path] + ([out] if out else [])
-    if mode != "compress":
-        return subprocess.run(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL).returncode
     _tg = "6" if which == "JPQ6" else "7"
     _pat = re.compile(r"(?<![0-9A-Za-z_@])()((?:[ab](?=[0-9a-fA-F]{0,3}[0-9])[0-9a-fA-F]{4}|p(?=[0-9a-fA-F]{0,4}[0-9])[0-9a-fA-F]{4,5}))(?![0-9A-Za-z_@])")
     pr = subprocess.Popen(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL,
@@ -33,6 +31,7 @@ def _run(td, which, mode, path, out=None):
     for raw in iter(pr.stdout.readline, b""):
         line = raw.decode("utf-8", "replace")
         line = _pat.sub(lambda m: m.group(1) + m.group(2) + _tg, line)
+        line = re.sub(r"(\.[abp]XXXX)(?![0-9A-Za-z])", lambda m: m.group(1) + _tg, line)
         sys.stdout.write(line); sys.stdout.flush()
     pr.stdout.close()
     return pr.wait()
@@ -132,8 +131,8 @@ def _compress(choice, path):
 
     # STEP 3: compare every real format (.lep vs a0000-affff vs b0000-bffff / p),
     # show the bytes for each, then keep the smallest and delete the rest.
-    print("\n--- Size check: .lep (Lepton) vs .aXXXX (JPQ6 a0000-affff) "
-          "vs .bXXXX (JPQ7 b0000-bffff) ---")
+    print("\n--- Size check: .lep (Lepton) vs .aXXXX6 (JPQ6 a0000-affff) "
+          "vs .bXXXX7 (JPQ7 b0000-bffff) ---")
     for size, which, dest, ext in saved:
         pct = (100.0 * (orig_size - size) / orig_size) if orig_size else 0.0
         print("  [%-26s]  %8d bytes  (%+.2f%% vs original)  %s"
