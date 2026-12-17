@@ -1,0 +1,73 @@
+JPQ8 ALGORITHMS - COMPLETE EXPLANATION
+
+JPQ8 defines 257 single transforms, plus 65,537 two-transform pairs.
+
+FIXED TRANSFORMS 1-83
+1-21: Rotation, XOR, add, byte permutation, PI/Fibonacci/prime tables. Basic reversible byte remapping; shifts values and breaks runs.
+22-32: Extended arithmetic and table-driven transforms. Similar value remapping with different constants and periods.
+33-40: Block and bit-level transforms. Operates on groups of bytes or individual bits.
+41-56: Pattern XOR, reversal, Fibonacci, primes, LCG. Position-dependent XOR and value shifts with long periods.
+57-59: Block container transforms. Wrap data in a structured block format.
+60: CDD transform. Dictionary-like byte substitution with masks.
+61: XML structural encoder. Rewrites XML tags and attributes into compact tokens.
+62: Quantum transform. Deterministic XOR mask derived from a circuit hash.
+63: Fibonacci block. XORs data with the Fibonacci sequence.
+64: Prime-gap. XORs data with gaps between consecutive primes.
+65: LCG mask. XORs data with a linear congruential generator stream.
+66: SHA-256 keystream. XORs data with a SHA-256-derived stream.
+67: Byte transpose. Interleaves front and back halves of the data.
+68: Zero-pack. Compresses runs of zero bytes with a marker.
+69: Nibble swap. Swaps the high and low 4 bits of each byte.
+70: Delta XOR. XORs each byte with the previous byte.
+71: Reverse XOR. Reverses byte order and XORs with a position mask.
+72: RLE XOR. Run-length encodes repeated bytes with an XOR mask.
+73: Base64 XOR. Base64-encodes data after XOR masking.
+74: Bit-plane shuffle. Reorders all bits by bit position across bytes.
+75: SHA-512 keystream. XORs data with a SHA-512-derived stream.
+76: Mirror XOR. Reflects data around the midpoint with an XOR mask.
+77-83: Fixed extra transforms. Additional reversible value and bit remappings.
+
+GENERATED FAMILIES 84-255
+These are produced algorithmically: 22 families with 8 parameter variants each. The final family is truncated at 255.
+
+84-91: D-stride. Subtracts a byte from the byte k positions earlier.
+92-99: A-stride. Adds a byte to the byte k positions earlier.
+100-107: XOR-stride. XORs a byte with the byte k positions earlier.
+108-115: Double delta. Second-order difference: a - 2b + c.
+116-123: Transpose. Reorders bytes into columns of width 2, 3, 4, 6, 8, 12, 16, or 24.
+124-131: Swap-2 delta. Reverses 2-byte words, then applies a delta.
+132-139: Swap-4 delta. Reverses 4-byte words, then applies a delta.
+140-147: Swap-8 delta. Reverses 8-byte words, then applies a delta.
+148-155: Row delta. Delta-encodes within rows of width 2-128.
+156-163: Bit-reverse add. Reverses bits in each byte, then adds a constant.
+164-171: Bit-reverse XOR. Reverses bits in each byte, then XORs a constant.
+172-179: Nibble-add. Swaps nibbles, then adds a constant.
+180-187: Nibble-XOR. Swaps nibbles, then XORs a constant.
+188-195: XOR periodic. XORs with a repeating pseudo-random mask.
+196-203: Add periodic. Adds a repeating pseudo-random mask.
+204-211: Rotate-left position-mod. Rotates each byte by an amount depending on its index.
+212-219: Rotate-right position-mod. Same, but rotates the other direction.
+220-227: XOR position-mod. XORs each byte with a value derived from its index.
+228-235: Add position-mod. Adds a value derived from the index.
+236-243: XOR reverse. Reverses the data and XORs with a position mask.
+244-251: Add reverse. Reverses the data and adds a position mask.
+252-255: Delta reverse. Reverses the data and applies a delta (4 variants only).
+
+SPECIAL TRANSFORMS 256-257
+256: XOR64 search. Tries up to 512 candidate 64-bit keys and keeps the one that minimizes compressed size.
+257: Spring radix-255. Encodes bytes as base-255 digits in a bit-packed stream.
+
+WHY ANY OF THEM CAN COMPRESS AGAIN
+None of these transforms reduces the information content. They change the arrangement and values of bytes so that a backend (Zstandard, LZMA, PPMd, Brotli, PAQ, ZPAQ, CCMX, CMIX, Lepton, or Spring) can find more repetition or build a better probability model.
+
+The general mechanisms are:
+- Run creation: Delta and stride transforms turn slowly changing data into long runs of small values.
+- Frequency reshaping: XOR and add masks move common byte values to different positions, which can improve context modeling.
+- Word alignment: Transpose and swap transforms group similar bytes together, helping LZ matching.
+- Bit-level grouping: Bit-plane and bit-reversal transforms separate correlated bits, which can help bitwise models.
+- Redundancy exposure: All of them make implicit structure explicit, which is exactly what a compressor needs.
+
+The compressor tests each candidate, verifies the round-trip, and keeps only the smallest verified result. That is why having 257 options helps occasionally, but on most files, only a handful of transforms ever win, and the backend does the majority of the work.
+
+PAIR IDS
+Single transforms are numbered 1-257. Pair IDs run from 1 to 65,537 and represent two transforms applied in sequence. For example, pair 526 = transform 3 followed by transform 14.
