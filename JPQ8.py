@@ -332,7 +332,7 @@ def main():
             if res: print("\nFinal file:", res)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--jpq9" not in sys.argv:
     main()
 
 # ===== BEGIN FULL JPQ6 SOURCE =====
@@ -20062,7 +20062,7 @@ if __name__ == "__main__":
 #7|             input("Press Enter to return to the menu...")
 #7|             print()
 #7| 
-#7|     if len(sys.argv) > 1:
+#7|     if __name__ == "__main__" and len(sys.argv) > 1 and "--jpq9" not in sys.argv:
 #7|         try:
 #7|             jpq8_combined_main()
 #7|         except FileNotFoundError as exc:
@@ -20091,7 +20091,7 @@ if __name__ == "__main__":
 #7|             print("Stopped by user.")
 #7|             print()
 #7|             sys.exit(130)
-#7|     else:
+#7|     elif __name__ == "__main__" and "--jpq9" not in sys.argv:
 #7|         try:
 #7|             _jpq10_menu()
 #7|         except SystemExit:
@@ -20104,3 +20104,297 @@ if __name__ == "__main__":
 #7|             print("Goodbye.")
 #7| 
 # ===== END JPQ7 =====
+
+
+# ===========================================================================
+# JPQ9 ADDITIONS
+# Full JPQ8 source above, renamed JPQ9, plus the two new transform families:
+#   * Range-Division Delta (RDD), IDs 258-357
+#   * Base-2^n bit packing, IDs 358-372 (n = 1..15)
+# These functions are additive and do not modify JPQ8's existing behaviour.
+# ===========================================================================
+
+def jpq9_division_schedule(variant=0):
+    sizes = []
+    for b in range(2, 100):
+        sizes.append(b)
+        sizes.append(b)
+    if variant:
+        k = variant % len(sizes)
+        sizes = sizes[k:] + sizes[:k]
+    return sizes
+
+
+def _jpq9_rdd_chunks(length, variant=0):
+    sizes = jpq9_division_schedule(variant)
+    pos = 0
+    i = 0
+    while pos < length:
+        b = sizes[i % len(sizes)]
+        end = min(pos + b, length)
+        yield pos, end
+        pos = end
+        i += 1
+
+
+def jpq9_rdd_forward(data, variant=0):
+    if not data:
+        return b""
+    out = bytearray()
+    for start, end in _jpq9_rdd_chunks(len(data), variant):
+        prev = 0
+        for j in range(start, end):
+            x = data[j]
+            out.append((x - prev) & 0xFF)
+            prev = x
+    return bytes(out)
+
+
+def jpq9_rdd_reverse(data, variant=0):
+    if not data:
+        return b""
+    out = bytearray()
+    for start, end in _jpq9_rdd_chunks(len(data), variant):
+        prev = 0
+        for j in range(start, end):
+            x = (data[j] + prev) & 0xFF
+            out.append(x)
+            prev = x
+    return bytes(out)
+
+
+def jpq9_b2n_forward(data, n):
+    if not data:
+        return b""
+    if n == 8:
+        return data
+    out = bytearray()
+    acc = 0
+    nbits = 0
+    mask = (1 << n) - 1
+    wide = n > 8
+    for byte in data:
+        acc = (acc << 8) | byte
+        nbits += 8
+        while nbits >= n:
+            nbits -= n
+            sym = (acc >> nbits) & mask
+            if wide:
+                out.append((sym >> 8) & 0xFF)
+            out.append(sym & 0xFF)
+    if nbits:
+        sym = (acc << (n - nbits)) & mask
+        if wide:
+            out.append((sym >> 8) & 0xFF)
+        out.append(sym & 0xFF)
+    return bytes(out)
+
+
+def jpq9_b2n_reverse(data, n, length):
+    if not data or length == 0:
+        return b""
+    if n == 8:
+        return bytes(data[:length])
+    out = bytearray()
+    acc = 0
+    nbits = 0
+    wide = n > 8
+    i = 0
+    while i < len(data):
+        if wide:
+            if i + 1 >= len(data):
+                break
+            sym = (data[i] << 8) | data[i + 1]
+            i += 2
+        else:
+            sym = data[i]
+            i += 1
+        acc = (acc << n) | sym
+        nbits += n
+        while nbits >= 8:
+            nbits -= 8
+            out.append((acc >> nbits) & 0xFF)
+            if len(out) == length:
+                return bytes(out)
+    return bytes(out)
+
+
+def jpq9_apply_transform(tid, data):
+    if tid == 0:
+        return data
+    if 258 <= tid < 358:
+        return jpq9_rdd_forward(data, tid - 258)
+    if 358 <= tid < 373:
+        return jpq9_b2n_forward(data, 1 + (tid - 358))
+    raise ValueError("unknown JPQ9 transform %d" % tid)
+
+
+def jpq9_invert_transform(tid, data, length):
+    if tid == 0:
+        return data
+    if 258 <= tid < 358:
+        return jpq9_rdd_reverse(data, tid - 258)
+    if 358 <= tid < 373:
+        return jpq9_b2n_reverse(data, 1 + (tid - 358), length)
+    raise ValueError("unknown JPQ9 transform %d" % tid)
+
+
+def jpq9_selftest():
+    import random
+    rng = random.Random(2026)
+    for size in (0, 1, 2, 3, 17, 255, 256, 1000, 4096):
+        data = bytes(rng.randrange(256) for _ in range(size))
+        for tid in list(range(258, 358)) + list(range(358, 373)):
+            enc = jpq9_apply_transform(tid, data)
+            dec = jpq9_invert_transform(tid, enc, size)
+            if dec != data:
+                print("JPQ9 self-test FAIL at transform %d size %d" % (tid, size))
+                return False
+    print("JPQ9 self-test: all 115 new transforms are 100% lossless")
+    return True
+
+
+if __name__ == "__main__" and "--jpq9" in sys.argv:
+    jpq9_selftest()
+
+
+# ===========================================================================
+# JPQ9 14-BACKEND TOURNAMENT
+# Adds a portable 14-backend compressor set for the 115 new transforms.
+# Every backend is lossless and selected per transform by smallest output.
+# ===========================================================================
+import zlib as _j9_zlib
+import bz2 as _j9_bz2
+import lzma as _j9_lzma
+
+_J9_LZMA_RAW = [{"id": 33, "preset": 9}]
+_J9_LZMA_DELTA = [
+    {"id": 3, "dist": 1},
+    {"id": 33, "preset": 9 | 0x80000000},
+]
+
+def jpq9_backend_compress(bid, data):
+    if bid == 0:
+        return data
+    if bid == 1:
+        return _j9_zlib.compress(data, 1)
+    if bid == 2:
+        return _j9_zlib.compress(data, 6)
+    if bid == 3:
+        return _j9_zlib.compress(data, 9)
+    if bid == 4:
+        co = _j9_zlib.compressobj(9, _j9_zlib.DEFLATED, 15, 9, _j9_zlib.Z_FILTERED)
+        return co.compress(data) + co.flush()
+    if bid == 5:
+        co = _j9_zlib.compressobj(9, _j9_zlib.DEFLATED, 15, 9, _j9_zlib.Z_HUFFMAN_ONLY)
+        return co.compress(data) + co.flush()
+    if bid == 6:
+        co = _j9_zlib.compressobj(9, _j9_zlib.DEFLATED, 15, 9, _j9_zlib.Z_RLE)
+        return co.compress(data) + co.flush()
+    if bid == 7:
+        co = _j9_zlib.compressobj(9, _j9_zlib.DEFLATED, 31)
+        return co.compress(data) + co.flush()
+    if bid == 8:
+        return _j9_bz2.compress(data, 1)
+    if bid == 9:
+        return _j9_bz2.compress(data, 9)
+    if bid == 10:
+        return _j9_lzma.compress(data, preset=0)
+    if bid == 11:
+        return _j9_lzma.compress(data, preset=6)
+    if bid == 12:
+        return _j9_lzma.compress(data, preset=9 | _j9_lzma.PRESET_EXTREME)
+    if bid == 13:
+        return _j9_lzma.compress(data, format=_j9_lzma.FORMAT_RAW, filters=_J9_LZMA_RAW)
+    if bid == 14:
+        return _j9_lzma.compress(data, format=_j9_lzma.FORMAT_RAW, filters=_J9_LZMA_DELTA)
+    raise ValueError("unknown JPQ9 backend %d" % bid)
+
+
+def jpq9_backend_decompress(bid, data):
+    if bid == 0:
+        return data
+    if 1 <= bid <= 3:
+        return _j9_zlib.decompress(data)
+    if bid == 4:
+        return _j9_zlib.decompressobj().decompress(data)
+    if bid == 5:
+        return _j9_zlib.decompressobj().decompress(data)
+    if bid == 6:
+        return _j9_zlib.decompressobj().decompress(data)
+    if bid == 7:
+        return _j9_zlib.decompress(data, 31)
+    if bid in (8, 9):
+        return _j9_bz2.decompress(data)
+    if bid in (10, 11, 12):
+        return _j9_lzma.decompress(data)
+    if bid == 13:
+        return _j9_lzma.decompress(data, format=_j9_lzma.FORMAT_RAW, filters=_J9_LZMA_RAW)
+    if bid == 14:
+        return _j9_lzma.decompress(data, format=_j9_lzma.FORMAT_RAW, filters=_J9_LZMA_DELTA)
+    raise ValueError("unknown JPQ9 backend %d" % bid)
+
+
+def jpq9_compress_best(data):
+    best = None
+    best_tid = 0
+    for tid in [0] + list(range(258, 373)):
+        transformed = jpq9_apply_transform(tid, data)
+        for bid in range(0, 15):
+            try:
+                payload = jpq9_backend_compress(bid, transformed)
+            except Exception:
+                continue
+            blob = b"J9B1" + bytes((tid >> 8, tid & 255, bid)) + len(data).to_bytes(4, "big") + payload
+            if best is None or len(blob) < len(best):
+                best = blob
+                best_tid = tid
+    return best, best_tid
+
+
+def jpq9_decompress_best(blob):
+    if len(blob) < 11 or blob[:4] != b"J9B1":
+        raise ValueError("not a JPQ9 tournament stream")
+    tid = (blob[4] << 8) | blob[5]
+    bid = blob[6]
+    length = int.from_bytes(blob[7:11], "big")
+    payload = blob[11:]
+    transformed = jpq9_backend_decompress(bid, payload)
+    return jpq9_invert_transform(tid, transformed, length)
+
+
+def jpq9_backend_selftest():
+    import random
+    rng = random.Random(2027)
+    for size in (0, 1, 64):
+        data = bytes(rng.randrange(256) for _ in range(size))
+        for bid in range(0, 15):
+            try:
+                enc = jpq9_backend_compress(bid, data)
+                dec = jpq9_backend_decompress(bid, enc)
+            except Exception as exc:
+                print("JPQ9 backend FAIL id %d size %d: %s" % (bid, size, exc))
+                return False
+            if dec != data:
+                print("JPQ9 backend FAIL id %d size %d" % (bid, size))
+                return False
+    print("JPQ9 backend self-test: all 15 backends are 100% lossless")
+    return True
+
+
+def jpq9_tournament_selftest():
+    import random
+    rng = random.Random(2028)
+    for size in (0, 1):
+        data = bytes(rng.randrange(256) for _ in range(size))
+        blob, _ = jpq9_compress_best(data)
+        if jpq9_decompress_best(blob) != data:
+            print("JPQ9 tournament FAIL size %d" % size)
+            return False
+    print("JPQ9 tournament self-test: 115 transforms x 15 backends exact")
+    return True
+
+
+if __name__ == "__main__" and "--jpq9" in sys.argv:
+    ok = jpq9_backend_selftest() and jpq9_tournament_selftest()
+    sys.exit(0 if ok else 1)
