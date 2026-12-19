@@ -71,12 +71,15 @@ def _compress_once(which, path):
                 continue
             if REAL_OUT.match(f[len(base) + 1:]):
                 cands.append(f)
-        if rc == 0 and cands:
+        if rc != 0:
+            print("%s failed with exit code %s - no archive saved." % (which, rc))
+            return None
+        if cands:
             best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
             data = open(os.path.join(work, best), "rb").read()
             print("%s -> %s (%d bytes)" % (which, best, len(data)))
             return (len(data), best, data)
-        print("%s produced no output (rc=%s)" % (which, rc))
+        print("%s finished successfully (rc=0) but produced no archive." % which)
         return None
 
 
@@ -266,8 +269,10 @@ def _decompress(choice, path, out):
                     if f not in before or os.path.getmtime(fp) != before[f]:
                         if os.path.getsize(fp) > 0:
                             got = fp; break
+            if rc != 0:
+                print("%s failed with exit code %s - output ignored." % (which, rc)); continue
             if got is None:
-                print("%s could not decode this layer (rc=%s)." % (which, rc)); continue
+                print("%s finished successfully (rc=0) but produced no decoded file." % which); continue
             data = open(got, "rb").read()
             if data == src_bytes:
                 print("%s returned the input unchanged - ignoring." % which); continue
@@ -296,7 +301,7 @@ def _selftest():
             env = dict(os.environ, JPQ_MENU="3")
             rc = subprocess.run([sys.executable, script], cwd=td, env=env,
                                 stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ6 self-test finished (exit code %s)" % rc)
+            print("\nJPQ6 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
     except Exception as exc:
         print("JPQ6 self-test error:", exc)
 
@@ -308,7 +313,7 @@ def _selftest():
             script = _write(td, "JPQ7")
             rc = subprocess.run([sys.executable, script, "selftest-full"], cwd=td,
                                 env=dict(os.environ), stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ7 self-test finished (exit code %s)" % rc)
+            print("\nJPQ7 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
     except Exception as exc:
         print("JPQ7 self-test error:", exc)
 
