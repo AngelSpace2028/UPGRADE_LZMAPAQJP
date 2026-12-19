@@ -3,7 +3,7 @@
 import os, sys, re, zlib, base64, shutil, subprocess, tempfile, time, threading
 
 # Hard memory ceiling for the launcher and every JPQ6/JPQ7 child process.
-MEMORY_LIMIT_MB = int(os.environ.get("JPQ_MEMORY_LIMIT_MB", "100") or 100)
+MEMORY_LIMIT_MB = int(os.environ.get("JPQ_MEMORY_LIMIT_MB", "0") or 0)
 
 
 def _limit_memory():
@@ -160,6 +160,55 @@ def _ensure_memory_log():
         _hide_path(MEMORY_LOG)
 
 
+def _compact_log(max_bytes=1024 * 1024):
+    """Compress 1.txt into 1.paq in 1 KB blocks, then start a fresh 1.txt."""
+    if not MEMORY_LOG or not os.path.exists(MEMORY_LOG):
+        return
+    try:
+        if os.path.getsize(MEMORY_LOG) < max_bytes:
+            return
+        import zlib
+        with open(MEMORY_LOG, "rb") as fi:
+            raw = fi.read()
+        method = b"Z"
+        blob = zlib.compress(raw, 9)
+        try:
+            import paq
+            packed = paq.compress(raw)
+            if packed and len(packed) < len(blob):
+                blob = packed
+                method = b"P"
+        except Exception:
+            pass
+        paq_path = os.path.splitext(MEMORY_LOG)[0] + ".paq"
+        data = b"JPQ1" + method + blob
+        with open(paq_path, "wb") as fo:
+            for start in range(0, len(data), 1024):
+                fo.write(data[start:start + 1024]); fo.flush()
+        os.remove(MEMORY_LOG)
+        _hide_path(paq_path)
+    except Exception:
+        pass
+
+
+def _log_event(message):
+    """Append a timestamped event line to 1.txt and compact it when large."""
+    if not MEMORY_LOG:
+        return
+    try:
+        _ensure_memory_log()
+        with _MEM_LOCK:
+            with open(MEMORY_LOG, "a", encoding="utf-8") as fh:
+                if fh.tell() == 0:
+                    fh.write("# JPQ8 log\n")
+                fh.write("time=%s event=%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), message))
+                fh.flush()
+            _hide_path(MEMORY_LOG)
+        _compact_log()
+    except Exception:
+        pass
+
+
 def _log_block(fh, offset, size):
     """Append one line of RSS/block info to the 1 KB-block memory log."""
     if not fh:
@@ -223,7 +272,9 @@ def _compress_once(which, path):
         tmp_in = os.path.join(work, base); shutil.copy2(path, tmp_in)
         before = _snapshot(work)
         print("\n=== Running %s ===" % which)
+        _log_event("compress start %s %s" % (which, path))
         rc = _run(work, which, "compress", tmp_in)
+        _log_event("compress done %s rc=%s" % (which, rc))
         # Only genuine archives (base + .aXXXX / .bXXXX / .pXXXX). Temp backend
         # scratch files (.cmix/.zpaq/.ccmx/.txt) are ignored so JPG never mispicks.
         # Scan every file, not just recently modified ones, so a same-second write
@@ -248,6 +299,7 @@ def _compress_once(which, path):
             os.close(fd)
             _copy_blocks(os.path.join(work, best), keep_path)
             print("%s -> %s (%d bytes)" % (which, best, size))
+            _log_event("archive saved %s %s %d bytes" % (which, best, size))
             return (size, best, keep_path)
         print("%s finished successfully (rc=0) but produced no archive." % which)
         return None
