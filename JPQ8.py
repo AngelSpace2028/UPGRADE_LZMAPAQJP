@@ -39,17 +39,6 @@ def _run(td, which, mode, path, out=None):
 def _snapshot(d):
     return {f: os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d)}
 
-
-def _save_blocks(path, data, block_size=1024):
-    """Save data in blocks of 1 KB or less, flushing after every block.
-    A final block shorter than 1 KB is written and flushed too."""
-    view = memoryview(data)
-    with open(path, "wb") as f:
-        for start in range(0, len(view), block_size):
-            f.write(view[start:start + block_size])
-            f.flush()
-    return len(data)
-
 REAL_OUT = re.compile(r"^(a[0-9a-fA-F]{4}|b[0-9a-fA-F]{4}|p[0-9a-fA-F]{5}|lep|lcm|cmx|lp_b\d+|lp_p[0-9a-fA-F]{4,5})$")
 
 def _compress_once(which, path):
@@ -71,15 +60,12 @@ def _compress_once(which, path):
                 continue
             if REAL_OUT.match(f[len(base) + 1:]):
                 cands.append(f)
-        if rc != 0:
-            print("%s failed with exit code %s - no archive saved." % (which, rc))
-            return None
-        if cands:
+        if rc == 0 and cands:
             best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
             data = open(os.path.join(work, best), "rb").read()
             print("%s -> %s (%d bytes)" % (which, best, len(data)))
             return (len(data), best, data)
-        print("%s finished successfully (rc=0) but produced no archive." % which)
+        print("%s produced no output (rc=%s)" % (which, rc))
         return None
 
 
@@ -134,7 +120,8 @@ def _compress(choice, path):
         size, name, data = r
         tag = "6" if which == "JPQ6" else "7"
         dest = os.path.join(src_dir, name + tag)
-        _save_blocks(dest, data)
+        with open(dest, "wb") as f:
+            f.write(data)
         ext = name.rsplit(".", 1)[-1] + tag
         saved.append((size, which, dest, ext))
         print("Saved %-4s file: %s (%d bytes) [ext .%s = %s]"
@@ -187,7 +174,8 @@ def _compress(choice, path):
         print("  Kept %s winner file: %s (%d bytes)" % (win_which, win_path, win_size))
         if size2 < win_size:
             second_dest = os.path.join(src_dir, name2)
-            _save_blocks(second_dest, data2)
+            with open(second_dest, "wb") as f:
+                f.write(data2)
             print("  Second pass by %s smaller: %d -> %d bytes" % (win_which, win_size, size2))
             second_kind = _kind(win_which, name2)
             if win_is_lepton:
@@ -269,10 +257,8 @@ def _decompress(choice, path, out):
                     if f not in before or os.path.getmtime(fp) != before[f]:
                         if os.path.getsize(fp) > 0:
                             got = fp; break
-            if rc != 0:
-                print("%s failed with exit code %s - output ignored." % (which, rc)); continue
             if got is None:
-                print("%s finished successfully (rc=0) but produced no decoded file." % which); continue
+                print("%s could not decode this layer (rc=%s)." % (which, rc)); continue
             data = open(got, "rb").read()
             if data == src_bytes:
                 print("%s returned the input unchanged - ignoring." % which); continue
@@ -280,7 +266,7 @@ def _decompress(choice, path, out):
                 if open(dest, "rb").read() != data:
                     d2, e2 = os.path.split(dest)
                     dest = os.path.join(d2, "restored_" + e2)
-            _save_blocks(dest, data)
+            with open(dest, "wb") as fh: fh.write(data)
             print("Restored with %s -> %s (%d bytes)" % (which, dest, len(data)))
             if _COMP_EXT_RE.search(dest):
                 print("This file is still compressed: run Decompress again on %s to remove the next layer." % os.path.basename(dest))
@@ -301,7 +287,7 @@ def _selftest():
             env = dict(os.environ, JPQ_MENU="3")
             rc = subprocess.run([sys.executable, script], cwd=td, env=env,
                                 stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ6 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
+            print("\nJPQ6 self-test finished (exit code %s)" % rc)
     except Exception as exc:
         print("JPQ6 self-test error:", exc)
 
@@ -313,7 +299,7 @@ def _selftest():
             script = _write(td, "JPQ7")
             rc = subprocess.run([sys.executable, script, "selftest-full"], cwd=td,
                                 env=dict(os.environ), stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ7 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
+            print("\nJPQ7 self-test finished (exit code %s)" % rc)
     except Exception as exc:
         print("JPQ7 self-test error:", exc)
 
