@@ -39,6 +39,17 @@ def _run(td, which, mode, path, out=None):
 def _snapshot(d):
     return {f: os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d)}
 
+
+def _save_blocks(path, data, block_size=1024):
+    """Save data in blocks of 1 KB or less, flushing after every block.
+    A final block shorter than 1 KB is written and flushed too."""
+    view = memoryview(data)
+    with open(path, "wb") as f:
+        for start in range(0, len(view), block_size):
+            f.write(view[start:start + block_size])
+            f.flush()
+    return len(data)
+
 REAL_OUT = re.compile(r"^(a[0-9a-fA-F]{4}|b[0-9a-fA-F]{4}|p[0-9a-fA-F]{5}|lep|lcm|cmx|lp_b\d+|lp_p[0-9a-fA-F]{4,5})$")
 
 def _compress_once(which, path):
@@ -120,8 +131,7 @@ def _compress(choice, path):
         size, name, data = r
         tag = "6" if which == "JPQ6" else "7"
         dest = os.path.join(src_dir, name + tag)
-        with open(dest, "wb") as f:
-            f.write(data)
+        _save_blocks(dest, data)
         ext = name.rsplit(".", 1)[-1] + tag
         saved.append((size, which, dest, ext))
         print("Saved %-4s file: %s (%d bytes) [ext .%s = %s]"
@@ -174,8 +184,7 @@ def _compress(choice, path):
         print("  Kept %s winner file: %s (%d bytes)" % (win_which, win_path, win_size))
         if size2 < win_size:
             second_dest = os.path.join(src_dir, name2)
-            with open(second_dest, "wb") as f:
-                f.write(data2)
+            _save_blocks(second_dest, data2)
             print("  Second pass by %s smaller: %d -> %d bytes" % (win_which, win_size, size2))
             second_kind = _kind(win_which, name2)
             if win_is_lepton:
@@ -266,7 +275,7 @@ def _decompress(choice, path, out):
                 if open(dest, "rb").read() != data:
                     d2, e2 = os.path.split(dest)
                     dest = os.path.join(d2, "restored_" + e2)
-            with open(dest, "wb") as fh: fh.write(data)
+            _save_blocks(dest, data)
             print("Restored with %s -> %s (%d bytes)" % (which, dest, len(data)))
             if _COMP_EXT_RE.search(dest):
                 print("This file is still compressed: run Decompress again on %s to remove the next layer." % os.path.basename(dest))
