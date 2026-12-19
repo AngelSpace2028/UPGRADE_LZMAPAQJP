@@ -10,46 +10,6 @@ def _src(name):
     body = "\n".join(l[len(tag):] for l in me if l.startswith(tag))
     return (_SHIM + body).encode("utf-8")
 
-_TAIL = []
-
-def _rc_reason(which, rc):
-    """Explain a non-zero return code from the tail of the child's output."""
-    txt = "\n".join(_TAIL)
-    if "Missing package" in txt or "No matching distribution" in txt:
-        m = re.search(r"Missing package '([^']+)'", txt)
-        pkg = m.group(1) if m else "a required package"
-        return ("%s stopped (rc=%s): required package '%s' is not installed and pip could not "
-                "install it (no internet or no pip). Fix:  %s -m pip install %s"
-                % (which, rc, pkg, sys.executable, pkg))
-    if "MemoryError" in txt:
-        return "%s stopped (rc=%s): out of memory. Try fewer qubits/pairs or a smaller file." % (which, rc)
-    if "Traceback" in txt:
-        last = [l for l in _TAIL if l.strip()][-1] if _TAIL else ""
-        return "%s crashed (rc=%s): %s" % (which, rc, last)
-    return "%s ended with rc=%s and wrote no archive." % (which, rc)
-
-def _preflight():
-    """zstandard is required by JPQ7 (and used by JPQ6). Install it once, fail fast and clearly."""
-    try:
-        import zstandard  # noqa
-        return True
-    except ImportError:
-        pass
-    print("zstandard is missing - trying to install it once ...")
-    for extra in ([], ["--user"], ["--break-system-packages"]):
-        try:
-            subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-input",
-                                   "--retries", "1", "--timeout", "15", *extra, "zstandard"])
-            import importlib; importlib.invalidate_caches()
-            import zstandard  # noqa
-            print("zstandard installed.")
-            return True
-        except Exception:
-            continue
-    print("WARNING: zstandard could not be installed (no internet?). JPQ7 cannot run without it;")
-    print("         JPQ6 will still be tried.  To fix:  %s -m pip install zstandard" % sys.executable)
-    return False
-
 def _write(td, name):
     p = os.path.join(td, name + ".py")
     with open(p, "wb") as f: f.write(_src(name))
@@ -57,9 +17,7 @@ def _write(td, name):
 
 def _run(td, which, mode, path, out=None):
     script = _write(td, which)
-    env = dict(os.environ, JPQ_IN=path, JPQ_OUT=out or "", JPQ_MENU="1" if mode == "compress" else "2",
-               PIP_RETRIES="1", PIP_DEFAULT_TIMEOUT="15", PIP_DISABLE_PIP_VERSION_CHECK="1")
-    _TAIL.clear()
+    env = dict(os.environ, JPQ_IN=path, JPQ_OUT=out or "", JPQ_MENU="1" if mode == "compress" else "2")
     if which == "JPQ6":
         cmd = [sys.executable, script]
     elif mode == "compress":
@@ -75,13 +33,22 @@ def _run(td, which, mode, path, out=None):
         line = _pat.sub(lambda m: m.group(1) + m.group(2) + _tg, line)
         line = re.sub(r"(\.[abp]XXXX)(?![0-9A-Za-z])", lambda m: m.group(1) + _tg, line)
         sys.stdout.write(line); sys.stdout.flush()
-        _TAIL.append(line.rstrip())
-        del _TAIL[:-40]
     pr.stdout.close()
     return pr.wait()
 
 def _snapshot(d):
     return {f: os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d)}
+
+
+def _save_blocks(path, data, block_size=1024):
+    """Save data in blocks of 1 KB or less, flushing after every block.
+    A final block shorter than 1 KB is written and flushed too."""
+    view = memoryview(data)
+    with open(path, "wb") as f:
+        for start in range(0, len(view), block_size):
+            f.write(view[start:start + block_size])
+            f.flush()
+    return len(data)
 
 REAL_OUT = re.compile(r"^(a[0-9a-fA-F]{4}|b[0-9a-fA-F]{4}|p[0-9a-fA-F]{5}|lep|lcm|cmx|lp_b\d+|lp_p[0-9a-fA-F]{4,5})$")
 
@@ -104,12 +71,15 @@ def _compress_once(which, path):
                 continue
             if REAL_OUT.match(f[len(base) + 1:]):
                 cands.append(f)
-        if rc == 0 and cands:
+        if rc != 0:
+            print("%s failed with exit code %s - no archive saved." % (which, rc))
+            return None
+        if cands:
             best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
             data = open(os.path.join(work, best), "rb").read()
             print("%s -> %s (%d bytes)" % (which, best, len(data)))
             return (len(data), best, data)
-        print(_rc_reason(which, rc) if rc != 0 else "%s produced no output (rc=0)" % which)
+        print("%s finished successfully (rc=0) but produced no archive." % which)
         return None
 
 
@@ -164,8 +134,7 @@ def _compress(choice, path):
         size, name, data = r
         tag = "6" if which == "JPQ6" else "7"
         dest = os.path.join(src_dir, name + tag)
-        with open(dest, "wb") as f:
-            f.write(data)
+        _save_blocks(dest, data)
         ext = name.rsplit(".", 1)[-1] + tag
         saved.append((size, which, dest, ext))
         print("Saved %-4s file: %s (%d bytes) [ext .%s = %s]"
@@ -218,8 +187,7 @@ def _compress(choice, path):
         print("  Kept %s winner file: %s (%d bytes)" % (win_which, win_path, win_size))
         if size2 < win_size:
             second_dest = os.path.join(src_dir, name2)
-            with open(second_dest, "wb") as f:
-                f.write(data2)
+            _save_blocks(second_dest, data2)
             print("  Second pass by %s smaller: %d -> %d bytes" % (win_which, win_size, size2))
             second_kind = _kind(win_which, name2)
             if win_is_lepton:
@@ -301,8 +269,10 @@ def _decompress(choice, path, out):
                     if f not in before or os.path.getmtime(fp) != before[f]:
                         if os.path.getsize(fp) > 0:
                             got = fp; break
+            if rc != 0:
+                print("%s failed with exit code %s - output ignored." % (which, rc)); continue
             if got is None:
-                print("%s could not decode this layer (rc=%s)." % (which, rc)); continue
+                print("%s finished successfully (rc=0) but produced no decoded file." % which); continue
             data = open(got, "rb").read()
             if data == src_bytes:
                 print("%s returned the input unchanged - ignoring." % which); continue
@@ -310,7 +280,7 @@ def _decompress(choice, path, out):
                 if open(dest, "rb").read() != data:
                     d2, e2 = os.path.split(dest)
                     dest = os.path.join(d2, "restored_" + e2)
-            with open(dest, "wb") as fh: fh.write(data)
+            _save_blocks(dest, data)
             print("Restored with %s -> %s (%d bytes)" % (which, dest, len(data)))
             if _COMP_EXT_RE.search(dest):
                 print("This file is still compressed: run Decompress again on %s to remove the next layer." % os.path.basename(dest))
@@ -331,7 +301,7 @@ def _selftest():
             env = dict(os.environ, JPQ_MENU="3")
             rc = subprocess.run([sys.executable, script], cwd=td, env=env,
                                 stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ6 self-test finished (exit code %s)" % rc)
+            print("\nJPQ6 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
     except Exception as exc:
         print("JPQ6 self-test error:", exc)
 
@@ -343,7 +313,7 @@ def _selftest():
             script = _write(td, "JPQ7")
             rc = subprocess.run([sys.executable, script, "selftest-full"], cwd=td,
                                 env=dict(os.environ), stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ7 self-test finished (exit code %s)" % rc)
+            print("\nJPQ7 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
     except Exception as exc:
         print("JPQ7 self-test error:", exc)
 
@@ -352,7 +322,6 @@ def _selftest():
 
 def main():
     print("=" * 60); print("JPQ8 = JPQ6 + JPQ7"); print("=" * 60)
-    _preflight()
     while True:
         print("\n1) Compress\n2) Decompress\n"
               "3) Test (256 transformations+65,280 pairs, 512 transformations+65,537 pairs)\n"
