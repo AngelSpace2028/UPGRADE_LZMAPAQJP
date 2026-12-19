@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # JPQ8 launcher: asks 6, 7 or both. FULL JPQ6 and JPQ7 source lines are included below as "#6| " / "#7| " lines.
-import os, sys, re, zlib, base64, shutil, subprocess, tempfile, time
+import os, sys, re, zlib, base64, shutil, subprocess, tempfile, time, threading
 
 # Hard memory ceiling for the launcher and every JPQ6/JPQ7 child process.
 MEMORY_LIMIT_MB = int(os.environ.get("JPQ_MEMORY_LIMIT_MB", "100") or 100)
@@ -33,13 +33,62 @@ def _rc_text(rc):
         return "terminated by %s (rc=%d)" % (name, rc)
     return "exit code %d" % rc
 
+
+_MEM_LOCK = threading.Lock()
+_SAMPLER_STARTED = [False]
+
+
+def _rss_kb():
+    try:
+        import resource
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    except Exception:
+        return 0
+
+
+def _start_memory_sampler(interval=1.0):
+    """Write peak RSS to 1.txt once per second until the program exits."""
+    if not MEMORY_LOG or _SAMPLER_STARTED[0]:
+        return
+    _SAMPLER_STARTED[0] = True
+
+    def _loop():
+        while True:
+            try:
+                line = "time=%s rss_kb=%d\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), _rss_kb())
+                with _MEM_LOCK:
+                    _ensure_memory_log()
+                    with open(MEMORY_LOG, "a", encoding="utf-8") as fh:
+                        if fh.tell() == 0:
+                            fh.write("# JPQ8 memory log - sampled every 1 second\n")
+                        fh.write(line); fh.flush()
+                    _hide_path(MEMORY_LOG)
+            except Exception:
+                pass
+            time.sleep(interval)
+
+    t = threading.Thread(target=_loop, name="jpq8-memlog", daemon=True)
+    t.start()
+
 _SHIM = 'import builtins as _b, os as _o\n_S = {"menu": 0}\ndef _auto_input(prompt=""):\n    p = str(prompt); pl = p.lower()\n    if "qubits" in pl: r = "4400"\n    elif "pairs" in pl: r = ""\n    elif "cmix" in pl: r = "y"\n    elif "lepton" in pl: r = "y"\n    elif "brotli" in pl: r = "y"\n    elif "paq" in pl: r = "y"\n    elif "ppmd" in pl: r = "y"\n    elif "ccmx" in pl: r = "y"\n    elif "install" in pl or "download" in pl: r = "n"\n    elif pl.strip() == ">":\n        _S["menu"] += 1\n        if _S["menu"] > 1: raise SystemExit(0)\n        r = _o.environ.get("JPQ_MENU", "1")\n    elif "compressed" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "input file" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "output" in pl: r = _o.environ.get("JPQ_OUT", "")\n    else: r = ""\n    print(p + r); return r\n_b.input = _auto_input\n'
 
+_SRC_CACHE = {"name": None, "data": None}
+
+
 def _src(name):
+    if _SRC_CACHE["name"] == name:
+        return _SRC_CACHE["data"]
     tag = "#" + name[-1] + "| "
-    me = open(os.path.abspath(__file__), encoding="utf-8").read().split("\n")
-    body = "\n".join(l[len(tag):] for l in me if l.startswith(tag))
-    return (_SHIM + body).encode("utf-8")
+    parts = []
+    with open(os.path.abspath(__file__), encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith(tag):
+                parts.append(line[len(tag):])
+    body = "".join(parts)
+    out = (_SHIM + body).encode("utf-8")
+    _SRC_CACHE["name"] = name
+    _SRC_CACHE["data"] = out
+    return out
 
 def _write(td, name):
     p = os.path.join(td, name + ".py")
@@ -83,6 +132,89 @@ def _save_blocks(path, data, block_size=1024):
             f.flush()
     return len(data)
 
+
+_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".jpq8")
+MEMORY_LOG = os.environ.get("JPQ_MEMORY_LOG", os.path.join(_LOG_DIR, "1.txt"))
+
+
+def _hide_path(path):
+    """Hide a file or folder from normal view on Windows."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetFileAttributesW(str(path), 2)
+    except Exception:
+        pass
+
+
+def _ensure_memory_log():
+    """Create the hidden log folder and hide 1.txt if it already exists."""
+    if not MEMORY_LOG:
+        return
+    d = os.path.dirname(os.path.abspath(MEMORY_LOG))
+    try:
+        os.makedirs(d, exist_ok=True)
+        _hide_path(d)
+    except Exception:
+        pass
+    if os.path.exists(MEMORY_LOG):
+        _hide_path(MEMORY_LOG)
+
+
+def _log_block(fh, offset, size):
+    """Append one line of RSS/block info to the 1 KB-block memory log."""
+    if not fh:
+        return
+    try:
+        with _MEM_LOCK:
+            fh.write("block=%d offset=%d bytes=%d rss_kb=%d\n"
+                     % (offset // 1024 + 1, offset, size, _rss_kb()))
+            fh.flush()
+    except Exception:
+        pass
+
+
+def _copy_blocks(src_path, dst_path, block_size=1024):
+    """Stream src_path to dst_path in 1 KB blocks - no whole-file buffer."""
+    total = 0
+    if MEMORY_LOG:
+        _ensure_memory_log()
+    log = open(MEMORY_LOG, "a", encoding="utf-8") if MEMORY_LOG else None
+    if log and log.tell() == 0:
+        log.write("# JPQ8 memory log - 1 KB blocks (rss_kb = peak RSS in KB)\n")
+        log.flush()
+    try:
+        with open(src_path, "rb") as fi, open(dst_path, "wb") as fo:
+            while True:
+                chunk = fi.read(block_size)
+                if not chunk:
+                    break
+                fo.write(chunk); fo.flush()
+                total += len(chunk)
+                _log_block(log, total - len(chunk), len(chunk))
+    finally:
+        if log:
+            log.close()
+    return total
+
+
+def _same_file(a, b, block_size=1024):
+    """Compare two files in 1 KB blocks without loading either into memory."""
+    try:
+        if os.path.getsize(a) != os.path.getsize(b):
+            return False
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            while True:
+                ca = fa.read(block_size)
+                cb = fb.read(block_size)
+                if ca != cb:
+                    return False
+                if not ca:
+                    return True
+    except OSError:
+        return False
+
 REAL_OUT = re.compile(r"^(a[0-9a-fA-F]{4}|b[0-9a-fA-F]{4}|p[0-9a-fA-F]{5}|lep|lcm|cmx|lp_b\d+|lp_p[0-9a-fA-F]{4,5})$")
 
 def _compress_once(which, path):
@@ -109,9 +241,12 @@ def _compress_once(which, path):
             return None
         if cands:
             best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
-            data = open(os.path.join(work, best), "rb").read()
-            print("%s -> %s (%d bytes)" % (which, best, len(data)))
-            return (len(data), best, data)
+            size = os.path.getsize(os.path.join(work, best))
+            fd, keep_path = tempfile.mkstemp(prefix="jpq8_archive_", suffix=".tmp")
+            os.close(fd)
+            _copy_blocks(os.path.join(work, best), keep_path)
+            print("%s -> %s (%d bytes)" % (which, best, size))
+            return (size, best, keep_path)
         print("%s finished successfully (rc=0) but produced no archive." % which)
         return None
 
@@ -164,10 +299,14 @@ def _compress(choice, path):
         r = _compress_once(which, path)
         if not r:
             continue
-        size, name, data = r
+        size, name, archive_path = r
         tag = "6" if which == "JPQ6" else "7"
         dest = os.path.join(src_dir, name + tag)
-        _save_blocks(dest, data)
+        _copy_blocks(archive_path, dest)
+        try:
+            os.remove(archive_path)
+        except OSError:
+            pass
         ext = name.rsplit(".", 1)[-1] + tag
         saved.append((size, which, dest, ext))
         print("Saved %-4s file: %s (%d bytes) [ext .%s = %s]"
@@ -216,11 +355,15 @@ def _compress(choice, path):
     # the best (smallest) lep is picked, not just whichever one came first.
     again = _compress_once(win_which, second_input)
     if again:
-        size2, name2, data2 = again
+        size2, name2, archive2 = again
         print("  Kept %s winner file: %s (%d bytes)" % (win_which, win_path, win_size))
         if size2 < win_size:
             second_dest = os.path.join(src_dir, name2)
-            _save_blocks(second_dest, data2)
+            _copy_blocks(archive2, second_dest)
+            try:
+                os.remove(archive2)
+            except OSError:
+                pass
             print("  Second pass by %s smaller: %d -> %d bytes" % (win_which, win_size, size2))
             second_kind = _kind(win_which, name2)
             if win_is_lepton:
@@ -279,7 +422,6 @@ def _decompress(choice, path, out):
         dest = _strip_ext(os.path.join(os.path.dirname(path), base))
         if dest is None:
             dest = path + ".restored"
-    src_bytes = open(path, "rb").read()
     for which in order:
         with tempfile.TemporaryDirectory() as td:
             work = os.path.join(td, "work"); os.makedirs(work)
@@ -306,15 +448,14 @@ def _decompress(choice, path, out):
                 print("%s failed: %s - output ignored." % (which, _rc_text(rc))); continue
             if got is None:
                 print("%s finished successfully (rc=0) but produced no decoded file." % which); continue
-            data = open(got, "rb").read()
-            if data == src_bytes:
+            if _same_file(got, path):
                 print("%s returned the input unchanged - ignoring." % which); continue
             if os.path.exists(dest) and not out:
-                if open(dest, "rb").read() != data:
+                if not _same_file(dest, got):
                     d2, e2 = os.path.split(dest)
                     dest = os.path.join(d2, "restored_" + e2)
-            _save_blocks(dest, data)
-            print("Restored with %s -> %s (%d bytes)" % (which, dest, len(data)))
+            size = _copy_blocks(got, dest)
+            print("Restored with %s -> %s (%d bytes)" % (which, dest, size))
             if _COMP_EXT_RE.search(dest):
                 print("This file is still compressed: run Decompress again on %s to remove the next layer." % os.path.basename(dest))
             return dest
@@ -355,6 +496,7 @@ def _selftest():
 
 def main():
     _limit_memory()
+    _start_memory_sampler(1.0)
     print("=" * 60); print("JPQ8 = JPQ6 + JPQ7"); print("=" * 60)
     while True:
         print("\n1) Compress\n2) Decompress\n"
