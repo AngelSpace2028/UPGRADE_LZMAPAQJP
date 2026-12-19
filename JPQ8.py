@@ -10,6 +10,46 @@ def _src(name):
     body = "\n".join(l[len(tag):] for l in me if l.startswith(tag))
     return (_SHIM + body).encode("utf-8")
 
+_TAIL = []
+
+def _rc_reason(which, rc):
+    """Explain a non-zero return code from the tail of the child's output."""
+    txt = "\n".join(_TAIL)
+    if "Missing package" in txt or "No matching distribution" in txt:
+        m = re.search(r"Missing package '([^']+)'", txt)
+        pkg = m.group(1) if m else "a required package"
+        return ("%s stopped (rc=%s): required package '%s' is not installed and pip could not "
+                "install it (no internet or no pip). Fix:  %s -m pip install %s"
+                % (which, rc, pkg, sys.executable, pkg))
+    if "MemoryError" in txt:
+        return "%s stopped (rc=%s): out of memory. Try fewer qubits/pairs or a smaller file." % (which, rc)
+    if "Traceback" in txt:
+        last = [l for l in _TAIL if l.strip()][-1] if _TAIL else ""
+        return "%s crashed (rc=%s): %s" % (which, rc, last)
+    return "%s ended with rc=%s and wrote no archive." % (which, rc)
+
+def _preflight():
+    """zstandard is required by JPQ7 (and used by JPQ6). Install it once, fail fast and clearly."""
+    try:
+        import zstandard  # noqa
+        return True
+    except ImportError:
+        pass
+    print("zstandard is missing - trying to install it once ...")
+    for extra in ([], ["--user"], ["--break-system-packages"]):
+        try:
+            subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-input",
+                                   "--retries", "1", "--timeout", "15", *extra, "zstandard"])
+            import importlib; importlib.invalidate_caches()
+            import zstandard  # noqa
+            print("zstandard installed.")
+            return True
+        except Exception:
+            continue
+    print("WARNING: zstandard could not be installed (no internet?). JPQ7 cannot run without it;")
+    print("         JPQ6 will still be tried.  To fix:  %s -m pip install zstandard" % sys.executable)
+    return False
+
 def _write(td, name):
     p = os.path.join(td, name + ".py")
     with open(p, "wb") as f: f.write(_src(name))
@@ -17,7 +57,9 @@ def _write(td, name):
 
 def _run(td, which, mode, path, out=None):
     script = _write(td, which)
-    env = dict(os.environ, JPQ_IN=path, JPQ_OUT=out or "", JPQ_MENU="1" if mode == "compress" else "2")
+    env = dict(os.environ, JPQ_IN=path, JPQ_OUT=out or "", JPQ_MENU="1" if mode == "compress" else "2",
+               PIP_RETRIES="1", PIP_DEFAULT_TIMEOUT="15", PIP_DISABLE_PIP_VERSION_CHECK="1")
+    _TAIL.clear()
     if which == "JPQ6":
         cmd = [sys.executable, script]
     elif mode == "compress":
@@ -33,6 +75,8 @@ def _run(td, which, mode, path, out=None):
         line = _pat.sub(lambda m: m.group(1) + m.group(2) + _tg, line)
         line = re.sub(r"(\.[abp]XXXX)(?![0-9A-Za-z])", lambda m: m.group(1) + _tg, line)
         sys.stdout.write(line); sys.stdout.flush()
+        _TAIL.append(line.rstrip())
+        del _TAIL[:-40]
     pr.stdout.close()
     return pr.wait()
 
@@ -65,7 +109,7 @@ def _compress_once(which, path):
             data = open(os.path.join(work, best), "rb").read()
             print("%s -> %s (%d bytes)" % (which, best, len(data)))
             return (len(data), best, data)
-        print("%s produced no output (rc=%s)" % (which, rc))
+        print(_rc_reason(which, rc) if rc != 0 else "%s produced no output (rc=0)" % which)
         return None
 
 
@@ -308,6 +352,7 @@ def _selftest():
 
 def main():
     print("=" * 60); print("JPQ8 = JPQ6 + JPQ7"); print("=" * 60)
+    _preflight()
     while True:
         print("\n1) Compress\n2) Decompress\n"
               "3) Test (256 transformations+65,280 pairs, 512 transformations+65,537 pairs)\n"
