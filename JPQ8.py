@@ -2,6 +2,37 @@
 # JPQ8 launcher: asks 6, 7 or both. FULL JPQ6 and JPQ7 source lines are included below as "#6| " / "#7| " lines.
 import os, sys, re, zlib, base64, shutil, subprocess, tempfile, time
 
+# Hard memory ceiling for the launcher and every JPQ6/JPQ7 child process.
+MEMORY_LIMIT_MB = int(os.environ.get("JPQ_MEMORY_LIMIT_MB", "100") or 100)
+
+
+def _limit_memory():
+    """Cap this process (and children via preexec_fn) at MEMORY_LIMIT_MB."""
+    if MEMORY_LIMIT_MB <= 0:
+        return
+    try:
+        import resource
+        limit = MEMORY_LIMIT_MB * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+    except Exception:
+        pass
+
+
+def _rc_text(rc):
+    """Human-readable exit status, including negative signal codes like -1."""
+    if rc is None:
+        return "no exit code"
+    if rc == 0:
+        return "success"
+    if rc < 0:
+        try:
+            import signal
+            name = signal.Signals(-rc).name
+        except Exception:
+            name = "signal %d" % -rc
+        return "terminated by %s (rc=%d)" % (name, rc)
+    return "exit code %d" % rc
+
 _SHIM = 'import builtins as _b, os as _o\n_S = {"menu": 0}\ndef _auto_input(prompt=""):\n    p = str(prompt); pl = p.lower()\n    if "qubits" in pl: r = "4400"\n    elif "pairs" in pl: r = ""\n    elif "cmix" in pl: r = "y"\n    elif "lepton" in pl: r = "y"\n    elif "brotli" in pl: r = "y"\n    elif "paq" in pl: r = "y"\n    elif "ppmd" in pl: r = "y"\n    elif "ccmx" in pl: r = "y"\n    elif "install" in pl or "download" in pl: r = "n"\n    elif pl.strip() == ">":\n        _S["menu"] += 1\n        if _S["menu"] > 1: raise SystemExit(0)\n        r = _o.environ.get("JPQ_MENU", "1")\n    elif "compressed" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "input file" in pl: r = _o.environ.get("JPQ_IN", "")\n    elif "output" in pl: r = _o.environ.get("JPQ_OUT", "")\n    else: r = ""\n    print(p + r); return r\n_b.input = _auto_input\n'
 
 def _src(name):
@@ -26,8 +57,10 @@ def _run(td, which, mode, path, out=None):
         cmd = [sys.executable, script, "decompress-all", path] + ([out] if out else [])
     _tg = "6" if which == "JPQ6" else "7"
     _pat = re.compile(r"(?<![0-9A-Za-z_@])()((?:[ab](?=[0-9a-fA-F]{0,3}[0-9])[0-9a-fA-F]{4}|p(?=[0-9a-fA-F]{0,4}[0-9])[0-9a-fA-F]{4,5}))(?![0-9A-Za-z_@])")
+    preexec = _limit_memory if os.name == "posix" else None
     pr = subprocess.Popen(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          preexec_fn=preexec)
     for raw in iter(pr.stdout.readline, b""):
         line = raw.decode("utf-8", "replace")
         line = _pat.sub(lambda m: m.group(1) + m.group(2) + _tg, line)
@@ -72,7 +105,7 @@ def _compress_once(which, path):
             if REAL_OUT.match(f[len(base) + 1:]):
                 cands.append(f)
         if rc != 0:
-            print("%s failed with exit code %s - no archive saved." % (which, rc))
+            print("%s failed: %s - no archive saved." % (which, _rc_text(rc)))
             return None
         if cands:
             best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
@@ -270,7 +303,7 @@ def _decompress(choice, path, out):
                         if os.path.getsize(fp) > 0:
                             got = fp; break
             if rc != 0:
-                print("%s failed with exit code %s - output ignored." % (which, rc)); continue
+                print("%s failed: %s - output ignored." % (which, _rc_text(rc))); continue
             if got is None:
                 print("%s finished successfully (rc=0) but produced no decoded file." % which); continue
             data = open(got, "rb").read()
@@ -301,7 +334,7 @@ def _selftest():
             env = dict(os.environ, JPQ_MENU="3")
             rc = subprocess.run([sys.executable, script], cwd=td, env=env,
                                 stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ6 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
+            print("\nJPQ6 self-test %s (%s)" % ("PASSED" if rc == 0 else "FAILED", _rc_text(rc)))
     except Exception as exc:
         print("JPQ6 self-test error:", exc)
 
@@ -313,7 +346,7 @@ def _selftest():
             script = _write(td, "JPQ7")
             rc = subprocess.run([sys.executable, script, "selftest-full"], cwd=td,
                                 env=dict(os.environ), stdin=subprocess.DEVNULL).returncode
-            print("\nJPQ7 self-test %s (exit code %s)" % ("PASSED" if rc == 0 else "FAILED", rc))
+            print("\nJPQ7 self-test %s (%s)" % ("PASSED" if rc == 0 else "FAILED", _rc_text(rc)))
     except Exception as exc:
         print("JPQ7 self-test error:", exc)
 
@@ -321,6 +354,7 @@ def _selftest():
 
 
 def main():
+    _limit_memory()
     print("=" * 60); print("JPQ8 = JPQ6 + JPQ7"); print("=" * 60)
     while True:
         print("\n1) Compress\n2) Decompress\n"
