@@ -106,10 +106,8 @@ def _run(td, which, mode, path, out=None):
         cmd = [sys.executable, script, "decompress-all", path] + ([out] if out else [])
     _tg = "6" if which == "JPQ6" else "7"
     _pat = re.compile(r"(?<![0-9A-Za-z_@])()((?:[ab](?=[0-9a-fA-F]{0,3}[0-9])[0-9a-fA-F]{4}|p(?=[0-9a-fA-F]{0,4}[0-9])[0-9a-fA-F]{4,5}))(?![0-9A-Za-z_@])")
-    preexec = _limit_memory if os.name == "posix" else None
     pr = subprocess.Popen(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          preexec_fn=preexec)
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     for raw in iter(pr.stdout.readline, b""):
         line = raw.decode("utf-8", "replace")
         line = _pat.sub(lambda m: m.group(1) + m.group(2) + _tg, line)
@@ -226,19 +224,23 @@ def _compress_once(which, path):
         before = _snapshot(work)
         print("\n=== Running %s ===" % which)
         rc = _run(work, which, "compress", tmp_in)
-        new = [f for f in os.listdir(work)
-               if f != base and not f.endswith(".py") and (f not in before or os.path.getmtime(os.path.join(work, f)) != before[f])]
         # Only genuine archives (base + .aXXXX / .bXXXX / .pXXXX). Temp backend
         # scratch files (.cmix/.zpaq/.ccmx/.txt) are ignored so JPG never mispicks.
+        # Scan every file, not just recently modified ones, so a same-second write
+        # is never missed.
         cands = []
-        for f in new:
+        for f in os.listdir(work):
             if not f.startswith(base + "."):
                 continue
-            if REAL_OUT.match(f[len(base) + 1:]):
+            fp = os.path.join(work, f)
+            if REAL_OUT.match(f[len(base) + 1:]) and os.path.isfile(fp) and os.path.getsize(fp) > 0:
                 cands.append(f)
         if rc != 0:
-            print("%s failed: %s - no archive saved." % (which, _rc_text(rc)))
-            return None
+            print("%s reported %s." % (which, _rc_text(rc)))
+            if not cands:
+                print("%s no archive produced - nothing to save." % which)
+                return None
+            print("%s archive found despite the exit code - salvaging it." % which)
         if cands:
             best = min(cands, key=lambda f: os.path.getsize(os.path.join(work, f)))
             size = os.path.getsize(os.path.join(work, best))
@@ -497,13 +499,14 @@ def _selftest():
 def main():
     _limit_memory()
     _start_memory_sampler(1.0)
+    status = 0
     print("=" * 60); print("JPQ8 = JPQ6 + JPQ7"); print("=" * 60)
     while True:
         print("\n1) Compress\n2) Decompress\n"
               "3) Test (256 transformations+65,280 pairs, 512 transformations+65,537 pairs)\n"
               "4) Exit")
         m = input("> ").strip()
-        if m == "4": return
+        if m == "4": return status
         if m not in ("1", "2", "3"): print("Invalid"); continue
         if m == "3":
             _selftest()
@@ -514,16 +517,32 @@ def main():
         print("Using both JPQ6 and JPQ7 automatically.")
         p = input("File: ").strip().strip('"').strip("'")
         p = os.path.abspath(p)
-        if not os.path.isfile(p): print("File not found:", p); continue
-        if m == "1": _compress(choice, p)
+        if not os.path.isfile(p):
+            print("File not found:", p); status = 1; continue
+        if m == "1":
+            if not _compress(choice, p):
+                status = 1
         else:
             o = input("Output (blank=auto): ").strip()
             res = _decompress(choice, p, o or None)
-            if res: print("\nFinal file:", res)
+            if res:
+                print("\nFinal file:", res)
+            else:
+                status = 1
 
 
 if __name__ == "__main__" and "--jpq9" not in sys.argv:
-    main()
+    try:
+        _code = main()
+    except KeyboardInterrupt:
+        print("\nStopped by user.")
+        _code = 130
+    except SystemExit:
+        raise
+    except Exception as _exc:
+        print("Fatal error:", _exc)
+        _code = 1
+    raise SystemExit(_code)
 
 # ===== BEGIN FULL JPQ6 SOURCE =====
 #6| #!/usr/bin/env python3
